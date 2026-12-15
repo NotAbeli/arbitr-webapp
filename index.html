@@ -100,8 +100,6 @@
 </head>
 <body>
   <div id="js-error"></div>
-  <h1>«<b>Арбитр</b>» · <span id="name">…</span></h1>
-  <div class="sub" id="wallet">—</div>
   <div id="toast" style="display:none;position:fixed;top:8px;left:12px;right:12px;z-index:9;
        background:#151d33;border:1px solid var(--line);border-radius:9px;padding:8px 12px;
        font-size:13px;color:var(--fg);"></div>
@@ -308,8 +306,6 @@ function fillProfile(st) {
 /* ---------- ЛИСТ ---------- */
 function renderSheet(st) {
   lastState = st;
-  byId("name").textContent = st.name;
-  byId("wallet").innerHTML = '<span class="money">💰 ' + st.money + ' eb</span> · ❤ HP ' + st.hp + '/' + st.max_hp;
   fillProfile(st);
   byId("v-hp").textContent = st.hp + "/" + st.max_hp;
   byId("v-sp").textContent = st.eff_sp;
@@ -554,7 +550,7 @@ function edit(op, key, value) {
 function refresh() {
   api("/api/state?initData=" + encodeURIComponent(ID), null, function(st) {
     if (st && st.ok) renderSheet(st);
-    else byId("wallet").textContent = "⚠️ " + ((st && st.error) || "API недоступен");
+    else toast("⚠️ " + ((st && st.error) || "API недоступен"));
   });
 }
 
