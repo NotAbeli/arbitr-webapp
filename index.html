@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>«Арбитр» — лист персонажа</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0d1321; --card: #151d33; --line: #263252;
+    --fg: #e8ecf7; --dim: #8fa0c9; --accent: #ff2e88; --accent2: #00e5ff;
+    --ok: #39d98a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    padding: 14px 12px 80px;
+  }
+  h1 { font-size: 17px; letter-spacing: .04em; text-transform: uppercase; }
+  h1 b { color: var(--accent); }
+  .sub { color: var(--dim); font-size: 12px; margin: 4px 0 14px; }
+  #js-error { display: none; background: #5a0f1e; border: 1px solid var(--accent);
+              color: #ffd7e6; border-radius: 8px; padding: 8px; font-size: 12px;
+              margin-bottom: 10px; word-break: break-all; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px; margin-bottom: 10px;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: #0a0f1e; border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 11px; font-size: 12.5px;
+  }
+  .pill b { color: var(--accent2); }
+  .money { color: var(--ok); font-weight: 700; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tab {
+    flex: 1; text-align: center; padding: 9px 4px; border-radius: 9px;
+    background: var(--card); border: 1px solid var(--line);
+    color: var(--dim); font-size: 13px; cursor: pointer; user-select: none;
+  }
+  .tab.on { border-color: var(--accent); color: var(--fg); background: rgba(255,46,136,.08); }
+  .section { font-size: 11.5px; color: var(--dim); text-transform: uppercase;
+             letter-spacing: .07em; margin: 10px 0 6px; }
+  .item { display: flex; justify-content: space-between; gap: 8px;
+          padding: 7px 2px; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .item:last-child { border-bottom: none; }
+  .item .n { color: var(--dim); font-size: 12px; }
+  .buy {
+    background: #0a0f1e; border: 1px solid var(--line); color: var(--fg);
+    width: 100%; text-align: left; border-radius: 9px; padding: 10px 12px;
+    margin-bottom: 8px; font-size: 13.5px; cursor: pointer;
+  }
+  .buy .p { color: var(--ok); }
+  .buy .d { display: block; color: var(--dim); font-size: 11.5px; margin-top: 2px; }
+  label { display: block; font-size: 12px; color: var(--dim); margin-bottom: 6px;
+          text-transform: uppercase; letter-spacing: .06em; }
+  input[type=text], input[type=number], textarea {
+    width: 100%; background: #0a0f1e; border: 1px solid var(--line);
+    border-radius: 8px; color: var(--fg); font-size: 15px; padding: 10px 12px;
+    font-family: inherit; resize: vertical;
+  }
+  .stat { margin-bottom: 14px; }
+  .stat .val { color: var(--accent2); font-weight: 700; font-size: 15px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    border: 1px solid var(--line); background: #0a0f1e; color: var(--fg);
+    border-radius: 999px; padding: 8px 12px; font-size: 13px; cursor: pointer;
+    user-select: none;
+  }
+  .chip small { color: var(--dim); }
+  .chip.on { border-color: var(--accent); color: var(--accent);
+             background: rgba(255,46,136,.08); }
+  .warn { color: var(--dim); font-size: 12px; line-height: 1.5; margin-top: 10px; }
+  .warn b { color: var(--accent2); }
+  .bar { height: 8px; background: #0a0f1e; border-radius: 6px; overflow: hidden;
+         margin-top: 5px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .empty { color: var(--dim); font-size: 13px; padding: 8px 0; }
+  .stepper { display: flex; align-items: center; justify-content: space-between;
+             padding: 6px 2px; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .stepper:last-child { border-bottom: none; }
+  .btns { display: flex; gap: 6px; align-items: center; }
+  .sbtn {
+    background: #0a0f1e; border: 1px solid var(--accent); color: var(--accent);
+    border-radius: 999px; padding: 5px 12px; font-size: 12.5px; cursor: pointer;
+  }
+  .sbtn:active { background: rgba(255,46,136,.15); }
+  .sbtn.off { opacity: .3; pointer-events: none; }
+  .wear {
+    background: #0a0f1e; border: 1px solid var(--line); color: var(--fg);
+    width: 100%; text-align: left; border-radius: 9px; padding: 9px 12px;
+    margin-bottom: 6px; font-size: 13.5px; cursor: pointer;
+  }
+  .wear.off { opacity: .3; pointer-events: none; }
+  .wear.on { border-color: var(--ok); color: var(--ok); }
+</style>
+</head>
+<body>
+  <div id="js-error"></div>
+  <h1>«<b>Арбитр</b>» · <span id="name">…</span></h1>
+  <div class="sub" id="wallet">—</div>
+  <div id="toast" style="display:none;position:fixed;top:8px;left:12px;right:12px;z-index:9;
+       background:#151d33;border:1px solid var(--line);border-radius:9px;padding:8px 12px;
+       font-size:13px;color:var(--fg);"></div>
+
+  <div class="tabs">
+    <div class="tab on" data-t="sheet">🪪 Перс</div>
+    <div class="tab" data-t="health">❤️ Здор</div>
+    <div class="tab" data-t="inv">🎒 Инв</div>
+    <div class="tab" data-t="shop">🏪 Маг</div>
+  </div>
+
+  <!-- ПЕРСОНАЖ -->
+  <div id="view-sheet">
+    <div class="card">
+      <div class="section">🪪 Паспорт — правится здесь, сохраняется само</div>
+      <label>Имя</label>
+      <input type="text" id="p-name" maxlength="30">
+      <div class="row" style="margin-top:10px">
+        <div style="flex:1;min-width:100px">
+          <label>Возраст</label>
+          <input type="number" id="p-age" min="14" max="120">
+        </div>
+      </div>
+      <label style="margin-top:10px">Био</label>
+      <textarea id="p-bio" rows="3" maxlength="300" placeholder="Беглянка из корпорации…"></textarea>
+    </div>
+    <div class="card" id="vitals">
+      <div class="row">
+        <span class="pill">❤ HP <b id="v-hp">—</b></span>
+        <span class="pill">🛡 SP <b id="v-sp">—</b></span>
+        <span class="pill">👕 <b id="v-armor">—</b></span>
+        <span class="pill">💰 <b id="v-money" class="money">—</b></span>
+      </div>
+      <div class="bar"><i id="v-bar" style="width:0%"></i></div>
+    </div>
+    <div class="card">
+      <div class="section">Ста́ты (<span id="v-statpts">0</span>/<span id="v-statbudget">49</span>) — редактируй кнопками</div>
+      <div id="v-stats"></div>
+    </div>
+    <div class="card">
+      <div class="section">Навыки (<span id="v-skillpts">0</span>/<span id="v-skillbudget">30</span> очков)</div>
+      <div id="v-skills"></div>
+    </div>
+    <div class="card">
+      <div class="section">Экипировка и вещи — управление во вкладке «🎒 Инв»</div>
+      <div id="v-things"></div>
+    </div>
+  </div>
+
+  <!-- ЗДОРОВЬЕ -->
+  <div id="view-health" style="display:none">
+    <div class="card">
+      <div style="font-size:22px">❤ <b id="h-hp">—</b> <span style="color:var(--dim);font-size:13px">из <span id="h-maxhp">—</span></span></div>
+      <div class="bar" style="height:14px;margin-top:8px"><i id="h-bar" style="width:0%"></i></div>
+      <div class="section">Травмы</div>
+      <div id="h-wounds"></div>
+      <button class="wear" id="h-medkit">💉 Аптечка (<span id="h-medcount">0</span>) — +20 HP</button>
+    </div>
+    <div class="card">
+      <div class="section">🦾 Вшитые импланты (тап — вынуть в бокс)</div>
+      <div id="h-implants"></div>
+      <div class="section">📦 Бокс: куплено, не вшито (тап — вшить)</div>
+      <div id="h-box"></div>
+    </div>
+  </div>
+
+  <!-- ИНВЕНТАРЬ -->
+  <div id="view-inv" style="display:none">
+    <div class="card">
+      <div class="section">Все предметы персонажа</div>
+      <div id="i-list"></div>
+    </div>
+  </div>
+
+  <!-- МАГАЗИН -->
+  <div id="view-shop" style="display:none">
+    <div class="tabs" id="shop-cats">
+      <div class="tab on" data-c="weapons">🔫</div>
+      <div class="tab" data-c="armor">👕</div>
+      <div class="tab" data-c="implants">🦾</div>
+      <div class="tab" data-c="gear">🎒</div>
+    </div>
+    <div id="shop-list"></div>
+    <div class="warn">Покупка списывает eb сразу. Имплант вшивается навсегда.</div>
+  </div>
+
+<script>
+/* ES5-совместимо: работает даже в старом WebView Telegram Desktop. */
+window.onerror = function(msg, src, line) {
+  var box = document.getElementById("js-error");
+  if (box) { box.style.display = "block"; box.textContent = "JS: " + msg + " (строка " + line + ")"; }
+  return false;
+};
+
+var tg = window.Telegram ? window.Telegram.WebApp : null;
+try { if (tg) { tg.expand(); tg.ready(); } } catch (e) {}
+var ID = "";
+try { ID = (tg && tg.initData) ? String(tg.initData) : ""; } catch (e) { ID = ""; }
+
+var ALL_SKILLS = [
+  ["внимательность","Внимательность","ИНТ"],["баз-тех","Базовые технологии","ИНТ"],
+  ["образование","Образование","ИНТ"],["интерфейс","Интерфейс","ИНТ"],
+  ["локал-эксперт","Локальный эксперт","ИНТ"],["маркетинг","Маркетинг","ИНТ"],
+  ["инструмент","Игра на инструменте","ИНТ"],["атлетика","Атлетика","РЕФ"],
+  ["рукопаш","Рукопашный бой","РЕФ"],["уклонение","Уклонение","РЕФ"],
+  ["бо-искусства","Боевые искусства","РЕФ"],["ближний-бой","Оружие ближнего боя","РЕФ"],
+  ["вождение","Вождение","РЕФ"],["пилотирование","Пилотирование","РЕФ"],
+  ["стрельба","Стрельба","РЕФ"],["скрытность","Скрытность","РЕФ"],
+  ["авиатех","Авиатехника","ТЕХ"],["кибертех","Кибертехнологии","ТЕХ"],
+  ["эл-безопас","Электроника/безопасность","ТЕХ"],["первая-помощь","Первая помощь","ТЕХ"],
+  ["импровизация","Импровизация","ТЕХ"],["рисование","Рисование/скульпт","ТЕХ"],
+  ["фото","Фото/видео","ТЕХ"],["носимые-тех","Носимые технологии","ТЕХ"],
+  ["оружей-тех","Оружейные технологии","ТЕХ"],["чел-восприятие","Человеческое восприятие","КУЛ"],
+  ["запугивание","Запугивание","КУЛ"],["перформанс","Перформанс","КУЛ"],
+  ["убеждение","Убеждение","КУЛ"],["груминг","Личный груминг","КУЛ"],
+  ["стиль","Стиль","КУЛ"],["торговля","Торговля","КУЛ"],
+  ["концентрация","Концентрация","ВОЛЯ"],["гибкость","Гибкость","ВОЛЯ"],
+  ["выносливость","Выносливость","ВОЛЯ"],["стойкость","Стойкость к пыткам","ВОЛЯ"]
+];
+var SKILL_NAMES = {};
+for (var _i = 0; _i < ALL_SKILLS.length; _i++) SKILL_NAMES[ALL_SKILLS[_i][0]] = ALL_SKILLS[_i][1];
+
+function byId(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function show(view) {
+  var views = ["sheet", "health", "inv", "shop"];
+  for (var i = 0; i < views.length; i++) {
+    byId("view-" + views[i]).style.display = (views[i] === view) ? "" : "none";
+  }
+  var tabs = document.querySelectorAll(".tab[data-t]");
+  for (var j = 0; j < tabs.length; j++) {
+    tabs[j].className = "tab" + (tabs[j].getAttribute("data-t") === view ? " on" : "");
+  }
+}
+
+var toastTimer = null;
+function toast(msg) {
+  var t = byId("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.style.display = "none"; }, 2500);
+}
+
+function api(path, opts, cb) {
+  var xhr = new XMLHttpRequest();
+  xhr.open(opts && opts.method ? opts.method : "GET", path, true);
+  if (opts && opts.headers) {
+    for (var h in opts.headers) xhr.setRequestHeader(h, opts.headers[h]);
+  }
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    var data = null;
+    try { data = JSON.parse(xhr.responseText); } catch (e) { data = {ok:false, error:"bad_response"}; }
+    cb(data);
+  };
+  xhr.send(opts && opts.body ? opts.body : null);
+}
+
+var lastState = null;
+
+/* ---------- ПАСПОРТ (автосохранение) ---------- */
+var profileTimer = null;
+function queueProfile() {
+  if (profileTimer) clearTimeout(profileTimer);
+  profileTimer = setTimeout(saveProfile, 600);
+}
+function saveProfile() {
+  var fields = {
+    name: byId("p-name").value,
+    age: byId("p-age").value,
+    bio: byId("p-bio").value
+  };
+  api("/api/edit", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({initData: ID, op: "profile", fields: fields})
+  }, function(r) {
+    if (r.ok) {
+      renderSheet(r.state);
+      if (r.message) toast("💾 " + r.message);
+    } else {
+      toast("⚠️ " + (r.error || "не сохранилось"));
+    }
+  });
+}
+var pInit = false;
+function fillProfile(st) {
+  if (!pInit) {
+    byId("p-name").value = st.name;
+    byId("p-age").value = st.age;
+    byId("p-bio").value = st.bio;
+    byId("p-name").onchange = saveProfile;
+    byId("p-age").onchange = saveProfile;
+    byId("p-bio").onchange = saveProfile;
+    byId("p-name").oninput = queueProfile;
+    byId("p-bio").oninput = queueProfile;
+    pInit = true;
+  }
+}
+
+/* ---------- ЛИСТ ---------- */
+function renderSheet(st) {
+  lastState = st;
+  byId("name").textContent = st.name;
+  byId("wallet").innerHTML = '<span class="money">💰 ' + st.money + ' eb</span> · ❤ HP ' + st.hp + '/' + st.max_hp;
+  fillProfile(st);
+  byId("v-hp").textContent = st.hp + "/" + st.max_hp;
+  byId("v-sp").textContent = st.eff_sp;
+  byId("v-money").textContent = st.money + " eb";
+  byId("v-armor").textContent = st.equipped ? st.equipped.name : "нет брони";
+  byId("v-bar").style.width = Math.round(st.hp / st.max_hp * 100) + "%";
+  byId("v-statpts").textContent = st.stat_points;
+  byId("v-statbudget").textContent = st.stat_budget;
+  byId("v-skillpts").textContent = st.skill_points;
+  byId("v-skillbudget").textContent = st.skill_budget;
+
+  var html = "";
+  for (var i = 0; i < st.stats.length; i++) {
+    var s = st.stats[i];
+    var minusOff = (s.value <= 2) ? " off" : "";
+    var plusOff = (!statCan(s.key, 1)) ? " off" : "";
+    html += '<div class="stepper"><span>' + esc(s.key.toUpperCase()) + '</span>' +
+      '<span class="btns">' +
+      '<button class="sbtn' + minusOff + '" data-op="stat" data-k="' + s.key + '" data-v="' + (s.value - 1) + '">−</button>' +
+      '<b style="min-width:24px;text-align:center">' + s.value + '</b>' +
+      '<button class="sbtn' + plusOff + '" data-op="stat" data-k="' + s.key + '" data-v="' + (s.value + 1) + '">+</button>' +
+      '</span></div>';
+  }
+  byId("v-stats").innerHTML = html;
+
+  var have = {};
+  var khtml = "";
+  for (var a = 0; a < st.skills.length; a++) {
+    var sk = st.skills[a];
+    have[sk.key] = true;
+    var minusOff = (sk.level <= 0) ? " off" : "";
+    var plusOff = (!skillCan(sk.key, 1)) ? " off" : "";
+    khtml += '<div class="stepper"><span>' + esc(sk.name) + '</span>' +
+      '<span class="btns">' +
+      '<button class="sbtn' + minusOff + '" data-op="skill" data-k="' + sk.key + '" data-v="' + (sk.level - 1) + '">−</button>' +
+      '<b style="min-width:24px;text-align:center">' + sk.level + '</b>' +
+      '<button class="sbtn' + plusOff + '" data-op="skill" data-k="' + sk.key + '" data-v="' + (sk.level + 1) + '">+</button>' +
+      '</span></div>';
+  }
+  var extra = "";
+  var skillPointsLeft = st.skill_budget - st.skill_points;
+  for (var b = 0; b < ALL_SKILLS.length; b++) {
+    var cand = ALL_SKILLS[b];
+    if (!have[cand[0]]) {
+      var noPts = (skillPointsLeft < 1) ? " off" : "";
+      extra += '<button class="wear' + noPts + '" data-op="skill" data-k="' + cand[0] + '" data-v="1">+ ' +
+               esc(cand[1]) + ' <span style="color:var(--dim)">(' + cand[2] + ')</span></button>';
+    }
+  }
+  byId("v-skills").innerHTML = khtml + (extra ? '<div class="section">Добавить навык</div>' + extra : "");
+
+  /* компактная сводка вещей по слотам (управление — во «🎒 Инв») */
+  var slotNames = {head: "Голова", body: "Тело", legs: "Ноги", hands: "В руках"};
+  var slotHtml = "";
+  for (var si = 0; si < st.slots.length; si++) {
+    var sl = st.slots[si];
+    slotHtml += '<div class="item"><span>' + slotNames[sl.slot] + '</span><span class="n">' +
+      (sl.item ? esc(sl.item) + (sl.sp ? " (SP " + sl.sp + ")" : "") : "— пусто —") + '</span></div>';
+  }
+  var bag = [];
+  for (var q = 0; q < st.weapons.length; q++)
+    if (st.weapons[q].key !== st.equipped_weapon) bag.push(esc(st.weapons[q].name));
+  for (var g = 0; g < st.gear.length; g++)
+    if (st.gear[g].count > 0) bag.push(esc(st.gear[g].name) + " ×" + st.gear[g].count);
+  slotHtml += '<div class="item"><span>📦 Не надето</span><span class="n">' + (bag.join(", ") || "—") + '</span></div>';
+  slotHtml += '<div class="item"><span>🦾 Импланты вшито</span><span class="n">' + st.implants.length + '</span></div>';
+  byId("v-things").innerHTML = slotHtml;
+
+  bindSheetButtons();
+  renderHealth(st);
+  renderInv(st);
+}
+
+function renderHealth(st) {
+  byId("h-hp").textContent = st.hp;
+  byId("h-maxhp").textContent = st.max_hp;
+  byId("h-bar").style.width = Math.round(st.hp / st.max_hp * 100) + "%";
+  var ws = "";
+  for (var i = 0; i < st.wounds.length; i++)
+    ws += '<div class="item" style="color:var(--accent)">⚠ ' + esc(st.wounds[i]) + '</div>';
+  byId("h-wounds").innerHTML = ws || '<div class="empty">чисто — целый и красивый</div>';
+  byId("h-wounds").insertAdjacentHTML("afterbegin",
+    '<div class="item"><span>🛡 Броня (SP)</span><span class="n">' + st.eff_sp + '</span></div>');
+  var med = 0;
+  for (var g = 0; g < st.gear.length; g++) if (st.gear[g].key === "аптечка") med = st.gear[g].count;
+  byId("h-medcount").textContent = med;
+  byId("h-medkit").style.display = med > 0 ? "" : "none";
+  var ih = "";
+  for (var i2 = 0; i2 < st.implants.length; i2++) {
+    ih += '<button class="wear on" data-op="implant_out" data-k="' + st.implants[i2].key + '">🦾 ' +
+          esc(st.implants[i2].name) + ' (' + esc(st.implants[i2].desc) + ') — вынуть</button>';
+  }
+  byId("h-implants").innerHTML = ih || '<div class="empty">— нет вшитых —</div>';
+  var box = "";
+  for (var bx = 0; bx < st.implant_box.length; bx++) {
+    box += '<button class="wear" data-op="implant_in" data-k="' + st.implant_box[bx].key + '">📦 ' +
+           esc(st.implant_box[bx].name) + ' (' + esc(st.implant_box[bx].desc) + ') — вшить</button>';
+  }
+  byId("h-box").innerHTML = box || '<div class="empty">— бокс пуст —</div>';
+}
+
+/* ---------- ИНВЕНТАРЬ: слоты + неэкипированное ---------- */
+function renderInv(st) {
+  var slotNames = {head: "Голова", body: "Тело", legs: "Ноги", hands: "В руках"};
+  var html = "";
+  for (var si = 0; si < st.slots.length; si++) {
+    var sl = st.slots[si];
+    html += '<div class="section">' + slotNames[sl.slot] + '</div>';
+    if (sl.item) {
+      html += '<div class="stepper"><span style="color:var(--ok)">☑ ' + esc(sl.item) +
+        (sl.sp ? ' (SP ' + sl.sp + ')' : '') + '</span><span class="btns">' +
+        '<button class="sbtn" data-op="unequip" data-k="' + sl.slot + '">снять</button></span></div>';
+    } else {
+      html += '<div class="empty">— пусто —</div>';
+    }
+  }
+  html += '<div class="section">📦 Неэкипированное (тап — надеть)</div>';
+  var any = false;
+  for (var c = 0; c < st.closet.length; c++) {
+    var it = st.closet[c];
+    any = true;
+    html += '<div class="stepper"><span>' + esc(it.name) + ' (SP ' + it.sp + ')</span>' +
+            '<span class="btns"><button class="sbtn" data-op="equip" data-k="' + it.key +
+            '" data-slot="' + it.slot + '">надеть</button></span></div>';
+  }
+  if (!any) html += '<div class="empty">— гардероб пуст —</div>';
+
+  html += '<div class="section">🦾 Импланты — вшить/вынуть на вкладке «❤️ Здор»</div>';
+  var allImp = st.implants.length + st.implant_box.length;
+  if (allImp) {
+    for (var im = 0; im < st.implants.length; im++)
+      html += '<div class="stepper"><span>🦾 ' + esc(st.implants[im].name) + '</span><span class="n">вшит</span></div>';
+    for (var bx = 0; bx < st.implant_box.length; bx++)
+      html += '<div class="stepper"><span>📦 ' + esc(st.implant_box[bx].name) + '</span><span class="n">в боксе</span></div>';
+  } else {
+    html += '<div class="empty">— нет —</div>';
+  }
+
+  byId("i-list").innerHTML = html;
+  bindInvButtons();
+}
+
+function bindSheetButtons() {
+  var btns = document.querySelectorAll("#view-sheet .sbtn, #view-sheet .wear");
+  for (var i = 0; i < btns.length; i++) {
+    (function(btn) {
+      btn.onclick = function() {
+        edit(btn.getAttribute("data-op"), btn.getAttribute("data-k"), btn.getAttribute("data-v"));
+      };
+    })(btns[i]);
+  }
+}
+
+function bindInvButtons() {
+  var btns = document.querySelectorAll("#view-inv .sbtn");
+  for (var i = 0; i < btns.length; i++) {
+    (function(btn) {
+      btn.onclick = function() {
+        edit(btn.getAttribute("data-op"), btn.getAttribute("data-k") || "", btn.getAttribute("data-v") || 0);
+      };
+    })(btns[i]);
+  }
+  var med = byId("h-medkit");
+  med.onclick = function() { edit("medkit", "", 0); };
+}
+
+function statCan(statKey, delta) {
+  var cur = null;
+  for (var i = 0; i < lastState.stats.length; i++)
+    if (lastState.stats[i].key === statKey) { cur = lastState.stats[i].value; break; }
+  if (cur === null) return false;
+  var v = cur + delta;
+  if (v < 2 || v > 8) return false;
+  var sum = lastState.stat_points - cur + v;
+  return sum <= lastState.stat_budget;
+}
+
+function skillCan(skillKey, delta) {
+  var cur = 0;
+  for (var i = 0; i < lastState.skills.length; i++)
+    if (lastState.skills[i].key === skillKey) { cur = lastState.skills[i].level; break; }
+  var v = cur + delta;
+  if (v < 0 || v > 8) return false;
+  var sum = lastState.skill_points - cur + v;
+  return sum <= lastState.skill_budget;
+}
+
+function edit(op, key, value) {
+  /* серверная валидация продублирована на клиенте: гасим незаконные тыки сразу */
+  if (op === "stat" && !statCan(key, Number(value) - (function() {
+        for (var i = 0; i < lastState.stats.length; i++)
+          if (lastState.stats[i].key === key) return lastState.stats[i].value;
+        return 0;
+      })())) {
+    toast(lastState.stat_points >= lastState.stat_budget
+      ? "⚠️ Очков статов не хватает (" + lastState.stat_points + "/" + lastState.stat_budget + ")"
+      : "⚠️ Стат — от 2 до 8");
+    return;
+  }
+  if (op === "skill") {
+    var curLvl = 0;
+    for (var s = 0; s < lastState.skills.length; s++)
+      if (lastState.skills[s].key === key) curLvl = lastState.skills[s].level;
+    var v = Number(value);
+    if (v < 0 || v > 8) { toast("⚠️ Навык — от 0 до 8"); return; }
+    var sum = lastState.skill_points - curLvl + v;
+    if (sum > lastState.skill_budget) {
+      toast("⚠️ Очков навыков не хватает (" + sum + "/" + lastState.skill_budget + ")");
+      return;
+    }
+  }
+
+  /* optimistic: двигаем локальную модель сразу, ответ сервера правит */
+  if (lastState && (op === "stat" || op === "skill")) {
+    var bucket = (op === "stat") ? lastState.stats : lastState.skills;
+    for (var i = 0; i < bucket.length; i++) {
+      if (bucket[i].key === key) {
+        bucket[i].value = bucket[i].level = Number(value);
+        break;
+      }
+    }
+    var pts = 0;
+    for (var p = 0; p < bucket.length; p++) pts += bucket[p].value;
+    if (op === "stat") lastState.stat_points = pts; else lastState.skill_points = pts;
+    renderSheet(lastState);
+  }
+  api("/api/edit", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({initData: ID, op: op, key: key, value: Number(value)})
+  }, function(r) {
+    if (r.ok) {
+      renderSheet(r.state);
+      if (r.message) toast(r.message);
+    } else {
+      toast("⚠️ " + (r.error || "не вышло"));
+      refresh();
+    }
+  });
+}
+
+function refresh() {
+  api("/api/state?initData=" + encodeURIComponent(ID), null, function(st) {
+    if (st && st.ok) renderSheet(st);
+    else byId("wallet").textContent = "⚠️ " + ((st && st.error) || "API недоступен");
+  });
+}
+
+/* ---------- МАГАЗИН ---------- */
+var shopData = null, shopCat = "weapons";
+function loadShop() {
+  api("/api/shop", null, function(r) {
+    shopData = r && r.ok ? r : null;
+    renderShop();
+  });
+}
+function renderShop() {
+  var list = (shopData && shopData[shopCat]) ? shopData[shopCat] : [];
+  var html = "";
+  for (var i = 0; i < list.length; i++) {
+    html += '<button class="buy" data-key="' + list[i].key + '">' + esc(list[i].name) +
+            ' <span class="p">· ' + list[i].price + ' eb</span>' +
+            '<span class="d">' + esc(list[i].desc) + '</span></button>';
+  }
+  byId("shop-list").innerHTML = html;
+  var btns = document.querySelectorAll("#shop-list .buy");
+  for (var j = 0; j < btns.length; j++) {
+    (function(btn) {
+      btn.onclick = function() { buy(btn.getAttribute("data-key")); };
+    })(btns[j]);
+  }
+}
+var shopTabs = document.querySelectorAll("#shop-cats .tab");
+for (var st2 = 0; st2 < shopTabs.length; st2++) {
+  (function(tab) {
+    tab.onclick = function() {
+      shopCat = tab.getAttribute("data-c");
+      for (var x = 0; x < shopTabs.length; x++)
+        shopTabs[x].className = "tab" + (shopTabs[x] === tab ? " on" : "");
+      renderShop();
+    };
+  })(shopTabs[st2]);
+}
+function buy(key) {
+  api("/api/buy", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({initData: ID, key: key})
+  }, function(r) {
+    if (r.ok) {
+      renderSheet(r.state);
+      toast("✅ " + r.message);
+    } else {
+      toast("⚠️ " + (r.error || "не вышло"));
+    }
+  });
+}
+
+/* вкладки */
+var mainTabs = document.querySelectorAll(".tab[data-t]");
+for (var mt = 0; mt < mainTabs.length; mt++) {
+  (function(tab) {
+    tab.onclick = function() { show(tab.getAttribute("data-t")); };
+  })(mainTabs[mt]);
+}
+
+refresh();
+loadShop();
+</script>
+</body>
+</html>
