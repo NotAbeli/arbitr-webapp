@@ -105,7 +105,7 @@
        font-size:13px;color:var(--fg);"></div>
 
   <div class="tabs">
-    <div class="tab on" data-t="sheet">🪪 Перс</div>
+    <div class="tab on" data-t="sheet">👤 Перс</div>
     <div class="tab" data-t="health">❤️ Здор</div>
     <div class="tab" data-t="inv">🎒 Инв</div>
     <div class="tab" data-t="shop">🏪 Маг</div>
@@ -130,7 +130,6 @@
       <div class="row">
         <span class="pill">❤ HP <b id="v-hp">—</b></span>
         <span class="pill">🛡 SP <b id="v-sp">—</b></span>
-        <span class="pill">👕 <b id="v-armor">—</b></span>
         <span class="pill">💰 <b id="v-money" class="money">—</b></span>
       </div>
       <div class="bar"><i id="v-bar" style="width:0%"></i></div>
@@ -142,10 +141,6 @@
     <div class="card">
       <div class="section">Навыки (<span id="v-skillpts">0</span>/<span id="v-skillbudget">30</span> очков)</div>
       <div id="v-skills"></div>
-    </div>
-    <div class="card">
-      <div class="section">Экипировка и вещи — управление во вкладке «🎒 Инв»</div>
-      <div id="v-things"></div>
     </div>
   </div>
 
@@ -159,10 +154,8 @@
       <button class="wear" id="h-medkit">💉 Аптечка (<span id="h-medcount">0</span>) — +20 HP</button>
     </div>
     <div class="card">
-      <div class="section">🦾 Вшитые импланты (тап — вынуть в бокс)</div>
+      <div class="section">🦾 Вшитые импланты (тап — вынуть)</div>
       <div id="h-implants"></div>
-      <div class="section">📦 Бокс: куплено, не вшито (тап — вшить)</div>
-      <div id="h-box"></div>
     </div>
   </div>
 
@@ -181,6 +174,7 @@
       <div class="tab" data-c="armor">👕</div>
       <div class="tab" data-c="implants">🦾</div>
       <div class="tab" data-c="gear">🎒</div>
+      <div class="tab" data-c="ammo">📦</div>
     </div>
     <div id="shop-list"></div>
     <div class="warn">Покупка списывает eb сразу. Имплант вшивается навсегда.</div>
@@ -310,7 +304,6 @@ function renderSheet(st) {
   byId("v-hp").textContent = st.hp + "/" + st.max_hp;
   byId("v-sp").textContent = st.eff_sp;
   byId("v-money").textContent = st.money + " eb";
-  byId("v-armor").textContent = st.equipped ? st.equipped.name : "нет брони";
   byId("v-bar").style.width = Math.round(st.hp / st.max_hp * 100) + "%";
   byId("v-statpts").textContent = st.stat_points;
   byId("v-statbudget").textContent = st.stat_budget;
@@ -357,23 +350,6 @@ function renderSheet(st) {
   }
   byId("v-skills").innerHTML = khtml + (extra ? '<div class="section">Добавить навык</div>' + extra : "");
 
-  /* компактная сводка вещей по слотам (управление — во «🎒 Инв») */
-  var slotNames = {head: "Голова", body: "Тело", legs: "Ноги", hands: "В руках"};
-  var slotHtml = "";
-  for (var si = 0; si < st.slots.length; si++) {
-    var sl = st.slots[si];
-    slotHtml += '<div class="item"><span>' + slotNames[sl.slot] + '</span><span class="n">' +
-      (sl.item ? esc(sl.item) + (sl.sp ? " (SP " + sl.sp + ")" : "") : "— пусто —") + '</span></div>';
-  }
-  var bag = [];
-  for (var q = 0; q < st.weapons.length; q++)
-    if (st.weapons[q].key !== st.equipped_weapon) bag.push(esc(st.weapons[q].name));
-  for (var g = 0; g < st.gear.length; g++)
-    if (st.gear[g].count > 0) bag.push(esc(st.gear[g].name) + " ×" + st.gear[g].count);
-  slotHtml += '<div class="item"><span>📦 Не надето</span><span class="n">' + (bag.join(", ") || "—") + '</span></div>';
-  slotHtml += '<div class="item"><span>🦾 Импланты вшито</span><span class="n">' + st.implants.length + '</span></div>';
-  byId("v-things").innerHTML = slotHtml;
-
   bindSheetButtons();
   renderHealth(st);
   renderInv(st);
@@ -387,8 +363,6 @@ function renderHealth(st) {
   for (var i = 0; i < st.wounds.length; i++)
     ws += '<div class="item" style="color:var(--accent)">⚠ ' + esc(st.wounds[i]) + '</div>';
   byId("h-wounds").innerHTML = ws || '<div class="empty">чисто — целый и красивый</div>';
-  byId("h-wounds").insertAdjacentHTML("afterbegin",
-    '<div class="item"><span>🛡 Броня (SP)</span><span class="n">' + st.eff_sp + '</span></div>');
   var med = 0;
   for (var g = 0; g < st.gear.length; g++) if (st.gear[g].key === "аптечка") med = st.gear[g].count;
   byId("h-medcount").textContent = med;
@@ -398,13 +372,7 @@ function renderHealth(st) {
     ih += '<button class="wear on" data-op="implant_out" data-k="' + st.implants[i2].key + '">🦾 ' +
           esc(st.implants[i2].name) + ' (' + esc(st.implants[i2].desc) + ') — вынуть</button>';
   }
-  byId("h-implants").innerHTML = ih || '<div class="empty">— нет вшитых —</div>';
-  var box = "";
-  for (var bx = 0; bx < st.implant_box.length; bx++) {
-    box += '<button class="wear" data-op="implant_in" data-k="' + st.implant_box[bx].key + '">📦 ' +
-           esc(st.implant_box[bx].name) + ' (' + esc(st.implant_box[bx].desc) + ') — вшить</button>';
-  }
-  byId("h-box").innerHTML = box || '<div class="empty">— бокс пуст —</div>';
+  byId("h-implants").innerHTML = ih || '<div class="empty">— нет вшитых (бокс — во «🎒 Инв») —</div>';
 }
 
 /* ---------- ИНВЕНТАРЬ: слоты + неэкипированное ---------- */
@@ -415,15 +383,29 @@ function renderInv(st) {
     var sl = st.slots[si];
     html += '<div class="section">' + slotNames[sl.slot] + '</div>';
     if (sl.item) {
+      var ammoInfo = "", btn = "";
+      if (sl.slot === "hands" && !sl.melee && sl.mag) {
+        ammoInfo = ' · 🎯 <b>' + (sl.loaded || 0) + '/' + sl.mag + '</b>';
+        btn = '<button class="sbtn" data-op="reload" data-k="1">перебор</button>';
+      } else if (sl.slot !== "hands") {
+        btn = '<button class="sbtn" data-op="unequip" data-k="' + sl.slot + '">снять</button>';
+      }
       html += '<div class="stepper"><span style="color:var(--ok)">☑ ' + esc(sl.item) +
-        (sl.sp ? ' (SP ' + sl.sp + ')' : '') + '</span><span class="btns">' +
-        '<button class="sbtn" data-op="unequip" data-k="' + sl.slot + '">снять</button></span></div>';
+        (sl.sp ? ' (SP ' + sl.sp + ')' : '') + ammoInfo + '</span><span class="btns">' +
+        btn + '</span></div>';
     } else {
       html += '<div class="empty">— пусто —</div>';
     }
   }
-  html += '<div class="section">📦 Неэкипированное (тап — надеть)</div>';
+  html += '<div class="section">📦 Неэкипированное (тап — задействовать)</div>';
   var any = false;
+  for (var w = 0; w < st.weapons.length; w++) {
+    var wp = st.weapons[w];
+    if (st.equipped_weapon === wp.key) continue;
+    any = true;
+    html += '<div class="stepper"><span>🔫 ' + esc(wp.name) + '</span>' +
+            '<span class="btns"><button class="sbtn" data-op="weapon" data-k="' + wp.key + '">в руки</button></span></div>';
+  }
   for (var c = 0; c < st.closet.length; c++) {
     var it = st.closet[c];
     any = true;
@@ -431,18 +413,27 @@ function renderInv(st) {
             '<span class="btns"><button class="sbtn" data-op="equip" data-k="' + it.key +
             '" data-slot="' + it.slot + '">надеть</button></span></div>';
   }
-  if (!any) html += '<div class="empty">— гардероб пуст —</div>';
-
-  html += '<div class="section">🦾 Импланты — вшить/вынуть на вкладке «❤️ Здор»</div>';
-  var allImp = st.implants.length + st.implant_box.length;
-  if (allImp) {
-    for (var im = 0; im < st.implants.length; im++)
-      html += '<div class="stepper"><span>🦾 ' + esc(st.implants[im].name) + '</span><span class="n">вшит</span></div>';
-    for (var bx = 0; bx < st.implant_box.length; bx++)
-      html += '<div class="stepper"><span>📦 ' + esc(st.implant_box[bx].name) + '</span><span class="n">в боксе</span></div>';
-  } else {
-    html += '<div class="empty">— нет —</div>';
+  for (var bx = 0; bx < st.implant_box.length; bx++) {
+    var imp = st.implant_box[bx];
+    any = true;
+    html += '<div class="stepper"><span>📦 ' + esc(imp.name) + ' (' + esc(imp.desc) + ')</span>' +
+            '<span class="btns"><button class="sbtn" data-op="implant_in" data-k="' + imp.key + '">вшить</button></span></div>';
   }
+  for (var am = 0; am < (st.ammo_stock || []).length; am++) {
+    var a = st.ammo_stock[am];
+    any = true;
+    html += '<div class="stepper"><span>📦 ' + esc(a.name) + '</span><span class="n">×' + a.count + '</span></div>';
+  }
+  if (!any) html += '<div class="empty">— всё задействовано —</div>';
+
+  html += '<div class="section">🦾 Вшитые импланты (тап — вынуть в бокс)</div>';
+  var imOut = false;
+  for (var im = 0; im < st.implants.length; im++) {
+    imOut = true;
+    html += '<div class="stepper"><span>🦾 ' + esc(st.implants[im].name) + ' (' + esc(st.implants[im].desc) + ')</span>' +
+            '<span class="btns"><button class="sbtn" data-op="implant_out" data-k="' + st.implants[im].key + '">вынуть</button></span></div>';
+  }
+  if (!imOut) html += '<div class="empty">— нет —</div>';
 
   byId("i-list").innerHTML = html;
   bindInvButtons();
@@ -464,12 +455,11 @@ function bindInvButtons() {
   for (var i = 0; i < btns.length; i++) {
     (function(btn) {
       btn.onclick = function() {
-        edit(btn.getAttribute("data-op"), btn.getAttribute("data-k") || "", btn.getAttribute("data-v") || 0);
+        edit(btn.getAttribute("data-op"), btn.getAttribute("data-k") || "",
+             btn.getAttribute("data-v") || 0, btn.getAttribute("data-slot") || "");
       };
     })(btns[i]);
   }
-  var med = byId("h-medkit");
-  med.onclick = function() { edit("medkit", "", 0); };
 }
 
 function statCan(statKey, delta) {
@@ -493,7 +483,79 @@ function skillCan(skillKey, delta) {
   return sum <= lastState.skill_budget;
 }
 
-function edit(op, key, value) {
+function applyLocal(op, key, slot, value) {
+  var st = lastState;
+  if (!st) return;
+  var i, p;
+  if (op === "stat" || op === "skill") {
+    var bucket = (op === "stat") ? st.stats : st.skills;
+    for (i = 0; i < bucket.length; i++) {
+      if (bucket[i].key === key) { bucket[i].value = bucket[i].level = Number(value); break; }
+    }
+    var pts = 0;
+    for (p = 0; p < bucket.length; p++) pts += bucket[p].value;
+    if (op === "stat") st.stat_points = pts; else st.skill_points = pts;
+    return;
+  }
+  if (op === "equip") {
+    var nm = null, sp = 0;
+    for (i = 0; i < st.closet.length; i++)
+      if (st.closet[i].key === key) { nm = st.closet[i].name; sp = st.closet[i].sp; break; }
+    for (i = 0; i < st.slots.length; i++)
+      if (st.slots[i].slot === slot) { st.slots[i].key = key; st.slots[i].item = nm; st.slots[i].sp = sp; break; }
+    st.closet = st.closet.filter(function(x) { return x.key !== key; });
+    return;
+  }
+  if (op === "unequip") {
+    for (i = 0; i < st.slots.length; i++) {
+      if (st.slots[i].slot === key && st.slots[i].key) {
+        st.closet.push({key: st.slots[i].key, name: st.slots[i].item, sp: st.slots[i].sp, slot: key});
+        st.slots[i].key = null; st.slots[i].item = null; st.slots[i].sp = 0;
+        break;
+      }
+    }
+    delete st.equipped[key];
+    return;
+  }
+  if (op === "weapon") { st.equipped_weapon = key; return; }
+  if (op === "reload") {
+    for (i = 0; i < st.slots.length; i++) {
+      var hs = st.slots[i];
+      if (hs.slot === "hands" && hs.mag) {
+        var need = hs.mag - (hs.loaded || 0);
+        var box = 0, ai;
+        for (ai = 0; ai < (st.ammo_stock || []).length; ai++)
+          if (st.ammo_stock[ai].key === hs.ammo_type) box = st.ammo_stock[ai].count;
+        var take = Math.min(need, box);
+        hs.loaded = (hs.loaded || 0) + take;
+        for (ai = 0; ai < (st.ammo_stock || []).length; ai++)
+          if (st.ammo_stock[ai].key === hs.ammo_type) st.ammo_stock[ai].count -= take;
+      }
+    }
+    return;
+  }
+  if (op === "medkit") {
+    st.hp = Math.min(st.hp + 20, st.max_hp);
+    for (i = 0; i < st.gear.length; i++) if (st.gear[i].key === "аптечка") st.gear[i].count--;
+    return;
+  }
+  if (op === "implant_in") {
+    var moved = null;
+    for (i = 0; i < st.implant_box.length; i++) if (st.implant_box[i].key === key) { moved = st.implant_box[i]; break; }
+    st.implant_box = st.implant_box.filter(function(x) { return x.key !== key; });
+    if (moved) st.implants.push({key: key, name: moved.name, desc: moved.desc});
+    return;
+  }
+  if (op === "implant_out") {
+    var back = null;
+    for (p = 0; p < st.implants.length; p++) if (st.implants[p].key === key) { back = st.implants[p]; break; }
+    st.implants = st.implants.filter(function(x) { return x.key !== key; });
+    if (back) st.implant_box.push({key: key, name: back.name, desc: back.desc});
+    return;
+  }
+}
+
+function edit(op, key, value, slot) {
   /* серверная валидация продублирована на клиенте: гасим незаконные тыки сразу */
   if (op === "stat" && !statCan(key, Number(value) - (function() {
         for (var i = 0; i < lastState.stats.length; i++)
@@ -518,24 +580,13 @@ function edit(op, key, value) {
     }
   }
 
-  /* optimistic: двигаем локальную модель сразу, ответ сервера правит */
-  if (lastState && (op === "stat" || op === "skill")) {
-    var bucket = (op === "stat") ? lastState.stats : lastState.skills;
-    for (var i = 0; i < bucket.length; i++) {
-      if (bucket[i].key === key) {
-        bucket[i].value = bucket[i].level = Number(value);
-        break;
-      }
-    }
-    var pts = 0;
-    for (var p = 0; p < bucket.length; p++) pts += bucket[p].value;
-    if (op === "stat") lastState.stat_points = pts; else lastState.skill_points = pts;
-    renderSheet(lastState);
-  }
+  /* optimistic: мгновенно двигаем локальную модель (без ожидания туннеля) */
+  applyLocal(op, key, slot, value);
+  if (op !== "profile") renderSheet(lastState);
   api("/api/edit", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({initData: ID, op: op, key: key, value: Number(value)})
+    body: JSON.stringify({initData: ID, op: op, key: key, value: Number(value), slot: slot || ""})
   }, function(r) {
     if (r.ok) {
       renderSheet(r.state);
@@ -570,6 +621,7 @@ function renderShop() {
             ' <span class="p">· ' + list[i].price + ' eb</span>' +
             '<span class="d">' + esc(list[i].desc) + '</span></button>';
   }
+  if (!list.length) html = '<div class="empty">— пусто —</div>';
   byId("shop-list").innerHTML = html;
   var btns = document.querySelectorAll("#shop-list .buy");
   for (var j = 0; j < btns.length; j++) {
