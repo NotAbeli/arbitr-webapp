@@ -504,11 +504,7 @@ showMain("home");
 
 var toastTimer = null;
 function toast(msg) {
-  var t = byId("toast");
-  t.textContent = msg;
-  t.style.display = "block";
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(function() { t.style.display = "none"; }, 2500);
+  /* тосты убраны по требованию — никаких всплывашек сверху */
 }
 
 function api(path, opts, cb) {
