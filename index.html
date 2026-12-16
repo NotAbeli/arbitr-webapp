@@ -1720,7 +1720,8 @@ var isAdminFlag = false;
 function renderRoster(people, admin) {
   isAdminFlag = !!admin;
   byId("r-title").textContent = "Анкеты" + (admin ? " · 🛡 админ: тап = правка" : " · тап = просмотр");
-  var html = '<button class="buy" data-n="__creator__" style="border-color:var(--ok);color:var(--ok)">➕ Создать свою анкету</button>';
+  /* создание анкеты (тест/шаблоны) отложено — кнопка убрана */
+  var html = "";
   for (var i = 0; i < people.length; i++) {
     var p = people[i];
     html += '<button class="buy' + (p.you ? ' me-row' : '') + '" data-n="' +
