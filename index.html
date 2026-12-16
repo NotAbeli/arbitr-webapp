@@ -691,7 +691,7 @@ function crApplyOpt(o) {
   if (o.stats) for (k in o.stats) crStatsDelta[k] = (crStatsDelta[k] || 0) + o.stats[k];
   if (o.weapons) for (k in o.weapons) crWeapons.push(o.weapons[k]);
   if (o.money) crMoney += o.money;
-  if (o.bio) crBio.push("В " + (crStep < LIFEPATH.length && LIFEPATH[crStep].age ? LIFEPATH[crStep].age + " лет" : "дальше") + " — " + o.bio + ".");
+  if (o.bio) crBio.push("В " + (crStep < crScenario.length && crScenario[crStep].age ? crScenario[crStep].age + " лет" : "дальше") + " — " + o.bio + ".");
 }
 function crBonusText(o) {
   var parts = [];
