@@ -149,7 +149,7 @@
     </div>
     <div class="card">
       <div class="section">💰 Экономика</div>
-      <div class="item"><span>Деньги (eb)</span><span class="n">выдаёт ГМ: /give; тратятся в /shop</span></div>
+      <div class="item"><span>Деньги (£)</span><span class="n">выдаёт ГМ: /give; тратятся в /shop</span></div>
       <div class="item"><span>Навыки</span><span class="n">30 очков, максимум 8 (очки /skill)</span></div>
       <div class="item"><span>Статы</span><span class="n">49 очков на 9 статов, от 2 до 8</span></div>
     </div>
@@ -165,29 +165,29 @@
   <!-- КАРТА ГОРОДА -->
   <div id="view-city" style="display:none">
     <div class="card">
-      <div class="section">🗺 Найт-Сити — районы (тапай)</div>
+      <div class="section">🗺 Лондон — районы (тапай)</div>
       <svg id="citymap" viewBox="0 0 320 300" style="width:100%;display:block">
         <rect x="0" y="0" width="320" height="300" fill="#0a0f1e"/>
-        <polygon data-d="Уотсон — северные доки и трущобы: Kabuki, North Oak, Arasaka Waterfront. Контрабанда, банды Tyger Claws." fill="#1a2547" stroke="#2a3a63" points="10,10 310,10 310,80 170,80 150,40 10,40"/>
-        <text x="150" y="45" fill="#8b93a7" font-size="13" text-anchor="middle">Уотсон</text>
-        <polygon data-d="Вестбрук — фешенебельный запад: Japantown, North Oak. Ночные клубы, якудза, отели любви." fill="#16233f" stroke="#2a3a63" points="10,40 150,80 150,140 10,140"/>
-        <text x="80" y="95" fill="#8b93a7" font-size="13" text-anchor="middle">Вестбрук</text>
-        <polygon data-d="Сити-Центр — сердце города: Corpo Plaza, Downtown. Afterlife, Концерн-башни, богатые и мёртвые." fill="#222e52" stroke="#2a3a63" points="150,80 310,80 310,170 150,170"/>
-        <text x="228" y="125" fill="#c9d1e3" font-size="14" text-anchor="middle">Сити-Центр</text>
-        <polygon data-d="Хейвуд — юг: Vista del Rey, Vista. Банды 6th Street, рабочие кварталы, семьи." fill="#16233f" stroke="#2a3a63" points="10,140 150,140 150,230 10,230"/>
-        <text x="80" y="185" fill="#8b93a7" font-size="13" text-anchor="middle">Хейвуд</text>
-        <polygon data-d="Санто-Доминго — юго-восток: промышленные пустоши, энергостанции, сквоты." fill="#131d36" stroke="#2a3a63" points="150,170 310,170 310,250 150,250"/>
-        <text x="228" y="215" fill="#8b93a7" font-size="13" text-anchor="middle">Санто-Доминго</text>
-        <polygon data-d="Пацифика — юго-западная руина: несостоявшийся курорт, Voodoo Boys, Totentanz. Тут законов нет." fill="#0d1321" stroke="#2a3a63" points="10,230 150,230 150,290 10,290"/>
-        <text x="80" y="262" fill="#ff2e88" font-size="13" text-anchor="middle">Пацифика</text>
-        <polygon data-d="Пустоши (Badlands) — вокруг города: пустыня, кочевники, контрабандные тропы." fill="#101828" stroke="#2a3a63" points="150,230 310,250 310,290 150,290"/>
-        <text x="228" y="272" fill="#8b93a7" font-size="12" text-anchor="middle">Пустоши</text>
-        <circle cx="228" cy="100" r="4" fill="#ff2e88"/>
-        <text x="240" y="104" fill="#ff2e88" font-size="9">Afterlife</text>
-        <circle cx="60" cy="260" r="4" fill="#ff2e88"/>
-        <text x="12" y="252" fill="#ff2e88" font-size="9">Totentanz</text>
-        <circle cx="255" cy="140" r="4" fill="#59c2ff"/>
-        <text x="266" y="144" fill="#59c2ff" font-size="9">Konpeki</text>
+        <polygon data-d="Сити — финансовое сердце: стеклянные башни, охраняемые кварталы. Днём деньги, ночью — охотничьи угодья Семьи." fill="#222e52" stroke="#2a3a63" points="120,60 230,60 230,140 120,140"/>
+        <text x="175" y="100" fill="#c9d1e3" font-size="14" text-anchor="middle">Сити</text>
+        <polygon data-d="Вестминстер — власть и законники: Парламент, штабы, чистые улицы. Сюда вампиру лучше не соваться без пропуска." fill="#1a2547" stroke="#2a3a63" points="60,60 120,60 120,160 60,160"/>
+        <text x="88" y="112" fill="#8b93a7" font-size="12" text-anchor="middle">Вестминстер</text>
+        <polygon data-d="Вест-Энд (Сохо) — клубы, бары, кровь-н-мартини. Охотники отдыхают тут же, где и кормятся." fill="#16233f" stroke="#2a3a63" points="120,140 230,140 230,200 120,200"/>
+        <text x="175" y="172" fill="#8b93a7" font-size="13" text-anchor="middle">Вест-Энд</text>
+        <polygon data-d="Ист-Энд — трущобы и доки: Белл-Лейн, ломбарды, притоны. Здесь живёт половина наёмников и вся нечисть похуже вампиров." fill="#16233f" stroke="#2a3a63" points="230,60 310,60 310,200 230,140"/>
+        <text x="272" y="110" fill="#8b93a7" font-size="12" text-anchor="middle">Ист-Энд</text>
+        <polygon data-d="Доклендс — контрабандный порт: грузы без вопросов, склады без хозяев, вода тёмная и холодная." fill="#131d36" stroke="#2a3a63" points="230,200 310,200 310,250 230,250"/>
+        <text x="270" y="228" fill="#8b93a7" font-size="12" text-anchor="middle">Доклендс</text>
+        <polygon data-d="Саут-Банк — южный берег: рынки, рынки и ещё раз рынки. Всё куплю-продам, вопросы потом." fill="#131d36" stroke="#2a3a63" points="120,200 230,200 230,250 120,250"/>
+        <text x="175" y="228" fill="#8b93a7" font-size="12" text-anchor="middle">Саут-Банк</text>
+        <polygon data-d="Окраины — спальные районы и пустыри за кольцом. Тихо. Слишком тихо." fill="#101828" stroke="#2a3a63" points="10,160 120,160 120,290 310,290 310,250 120,250 120,160"/>
+        <text x="120" y="272" fill="#8b93a7" font-size="12" text-anchor="middle">Окраины</text>
+        <circle cx="175" cy="120" r="4" fill="#ff2e88"/>
+        <text x="187" y="124" fill="#ff2e88" font-size="9">Ломбард</text>
+        <circle cx="175" cy="165" r="4" fill="#ff2e88"/>
+        <text x="187" y="169" fill="#ff2e88" font-size="9">Клуб «Клык»</text>
+        <circle cx="88" cy="80" r="4" fill="#59c2ff"/>
+        <text x="60" y="76" fill="#59c2ff" font-size="9">Штаб законников</text>
       </svg>
       <div id="city-info" class="sd" style="padding:8px 4px">Тапни по району — расскажу, чем он живёт.</div>
     </div>
@@ -273,7 +273,7 @@
       <div class="tab" data-c="ammo">📦</div>
     </div>
     <div id="shop-list"></div>
-    <div class="warn">Покупка списывает eb сразу. Имплант вшивается навсегда.</div>
+    <div class="warn">Покупка списывает £ сразу. Имплант вшивается навсегда.</div>
   </div>
 
 <script>
@@ -504,7 +504,7 @@ function renderSheet(st) {
   fillProfile(st);
   byId("v-hp").textContent = st.hp + "/" + st.max_hp;
   byId("v-sp").textContent = st.eff_sp;
-  byId("v-money").textContent = st.money + " eb";
+  byId("v-money").textContent = st.money + " £";
   byId("v-bar").style.width = Math.round(st.hp / st.max_hp * 100) + "%";
   byId("v-statpts").textContent = st.stat_points;
   byId("v-statbudget").textContent = st.stat_budget;
