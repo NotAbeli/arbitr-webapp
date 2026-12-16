@@ -103,6 +103,8 @@
   .navitem .arrow { color: var(--muted-foreground, #8b93a7); font-size: 18px; }
   .navitem:active { background: rgba(255,46,136,.08); }
   .me-row { border-color: var(--ok); }
+  #main-tabs { display: flex; flex-direction: column; justify-content: center; min-height: 65vh; }
+  #page-back { display: flex; }
   .wear {
     background: #0a0f1e; border: 1px solid var(--line); color: var(--fg);
     width: 100%; text-align: left; border-radius: 9px; padding: 9px 12px;
@@ -123,7 +125,11 @@
     <div class="navitem" data-m="rules"><span class="ni">📜</span><span class="nt">Правила</span><span class="nd">Полные правила Cyberpunk RED</span><span class="arrow">›</span></div>
     <div class="navitem" data-m="city"><span class="ni">🗺</span><span class="nt">Город</span><span class="nd">Карта районов Лондона</span><span class="arrow">›</span></div>
   </div>
-  <div class="tabs" id="char-tabs" style="display:none">
+  <div id="page-back" style="display:none;padding:4px 2px 10px">
+    <button class="sbtn" id="btn-home" style="padding:7px 14px">← Меню</button>
+  </div>
+
+  <div id="main-tabs">
     <div class="tab" data-c="back">← Анкеты</div>
     <div class="tab on" data-c="sheet">📄 Лист</div>
     <div class="tab" data-c="health">❤️</div>
@@ -430,14 +436,12 @@ function loadShopIfEmpty() {
 
 function showMain(view) {
   var views = ["roster", "rules", "city", "sheet", "health", "inv", "shop"];
+  var isHome = (view === "home");
   for (var i = 0; i < views.length; i++) {
-    byId("view-" + views[i]).style.display = (views[i] === view) ? "" : "none";
+    byId("view-" + views[i]).style.display = (!isHome && views[i] === view) ? "" : "none";
   }
-  var tabs = document.querySelectorAll("#main-tabs .navitem");
-  for (var j = 0; j < tabs.length; j++) {
-    tabs[j].className = "navitem" + (tabs[j].getAttribute("data-m") === view ? " on" : "");
-  }
-  byId("main-tabs").style.display = "";
+  byId("main-tabs").style.display = isHome ? "flex" : "none";
+  byId("page-back").style.display = isHome ? "none" : "flex";
   byId("char-tabs").style.display = "none";
   if (view === "roster") {
     targetName = null;
@@ -448,6 +452,7 @@ function showMain(view) {
 function openChar(name) {
   targetName = (name === "__me__") ? null : name;
   byId("main-tabs").style.display = "none";
+  byId("page-back").style.display = "none";
   byId("char-tabs").style.display = "";
   showChar("sheet");
   api("/api/state?initData=" + encodeURIComponent(ID) +
@@ -482,6 +487,7 @@ for (var m2 = 0; m2 < mainTabs2.length; m2++) {
     tab.onclick = function() { showMain(tab.getAttribute("data-m")); };
   })(mainTabs2[m2]);
 }
+byId("btn-home").onclick = function() { showMain("home"); };
 
 var charTabs2 = document.querySelectorAll("#char-tabs .tab");
 for (var c2 = 0; c2 < charTabs2.length; c2++) {
@@ -494,7 +500,7 @@ for (var c2 = 0; c2 < charTabs2.length; c2++) {
   })(charTabs2[c2]);
 }
 
-showMain("roster");
+showMain("home");
 
 var toastTimer = null;
 function toast(msg) {
