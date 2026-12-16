@@ -103,6 +103,12 @@
   .navitem .arrow { color: var(--muted-foreground, #8b93a7); font-size: 18px; }
   .navitem:active { background: rgba(255,46,136,.08); }
   .me-row { border-color: var(--ok); }
+  .cr-modes { display: flex; gap: 6px; margin-bottom: 10px; }
+  .cr-modes .sbtn { flex: 1; text-align: center; }
+  .cr-modes .sbtn.on { border-color: var(--accent); color: var(--accent); }
+  .cat-head { background: #101828; border: 1px solid var(--line); border-radius: 9px;
+    padding: 10px 12px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 8px; }
+  .cat-head:active { background: rgba(255,46,136,.08); }
   #main-tabs { display: flex; flex-direction: column; justify-content: center; min-height: 65vh; }
   #page-back { display: flex; }
   .wear {
@@ -135,6 +141,23 @@
     <div class="tab" data-c="health">❤️</div>
     <div class="tab" data-c="inv">🎒</div>
     <div class="tab" data-c="shop">🏪</div>
+  </div>
+
+  <div id="view-creator" style="display:none">
+    <div class="card">
+      <div class="section">📋 Создание анкеты</div>
+      <div class="cr-modes">
+        <button class="sbtn cr-mode on" data-m="tpl">📚 Шаблон</button>
+        <button class="sbtn cr-mode" data-m="quest">🎲 Лифепуть</button>
+        <button class="sbtn cr-mode" data-m="manual">✍ Вручную</button>
+      </div>
+      <label>Имя</label>
+      <input id="cr-name" maxlength="24">
+      <label>Возраст</label>
+      <input id="cr-age" type="number" min="16" max="80" value="22">
+      <div id="cr-body"></div>
+      <button class="buy" id="cr-apply" style="border-color:var(--ok);color:var(--ok)">✔ Создать анкету</button>
+    </div>
   </div>
 
   <!-- ПРАВИЛА -->
@@ -340,15 +363,8 @@
   </div>
 
   <!-- МАГАЗИН -->
-  <div id="view-shop" style="display:none">
-    <div class="tabs" id="shop-cats">
-      <div class="tab on" data-c="weapons">🔫</div>
-      <div class="tab" data-c="armor">👕</div>
-      <div class="tab" data-c="implants">🦾</div>
-      <div class="tab" data-c="gear">🎒</div>
-      <div class="tab" data-c="ammo">📦</div>
-    </div>
-    <div id="shop-list"></div>
+    <div id="view-shop" style="display:none">
+      <div id="shop-list"></div>
     <div class="warn">Покупка списывает £ сразу. Имплант вшивается навсегда.</div>
   </div>
 
@@ -418,7 +434,7 @@ function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 function showChar(view) {
-  var views = ["roster", "rules", "city", "sheet", "health", "inv", "shop"];
+  var views = ["roster", "rules", "city", "sheet", "health", "inv", "shop", "creator"];
   for (var i = 0; i < views.length; i++) {
     byId("view-" + views[i]).style.display = (views[i] === view) ? "" : "none";
   }
@@ -435,7 +451,7 @@ function loadShopIfEmpty() {
 }
 
 function showMain(view) {
-  var views = ["roster", "rules", "city", "sheet", "health", "inv", "shop"];
+  var views = ["roster", "rules", "city", "sheet", "health", "inv", "shop", "creator"];
   var isHome = (view === "home");
   for (var i = 0; i < views.length; i++) {
     byId("view-" + views[i]).style.display = (!isHome && views[i] === view) ? "" : "none";
@@ -501,6 +517,180 @@ for (var c2 = 0; c2 < charTabs2.length; c2++) {
 }
 
 showMain("home");
+
+/* ---------- СОЗДАНИЕ АНКЕТЫ ---------- */
+var LIFEPATH = [
+  {q: "Откуда ты родом?", opts: [
+  {t: "Ист-Энд, трущобы", skills: {скрытность: 2}, bio: "Вырос в трущобах Ист-Энда — там учат выживать."},
+  {t: "Сити, корп-кварталы", skills: {"эл-безопас": 2}, bio: "Воспитан в стеклянных башнях Сити, среди денег и камер."},
+  {t: "Доклендс, портовые дворы", skills: {рукопаш: 2}, bio: "Портовые дворы Доклендса закалили характер."},
+  {t: "Окраины, за кольцом", skills: {стрельба: 2}, bio: "Окраины научили целиться и не задавать вопросов."}]},
+  {q: "Что стало с твоей семьёй? Испытание: брось d10 (6+ — успех)", roll: true,
+    ok: {skills: {уклонение: 1}, bio: "Семья уцелела, хоть и не без потерь."},
+    fail: {skills: {рукопаш: 1}, bio: "Семья потеряна — осталось только горе и злость."}},
+  {q: "Зачем ты в этом деле?", opts: [
+    {t: "Деньги", skills: {маркетинг: 1}, bio: "Всё, что делаешь — ради денег."},
+    {t: "Месть", skills: {рукопаш: 1}, bio: "Каждый контракт — шаг к тем, кто должен ответить."},
+    {t: "Слава", skills: {убеждение: 1}, bio: "Хочешь, чтобы твоё имя знали на всех улицах."},
+    {t: "Выживание", skills: {уклонение: 1}, bio: "Просто хочешь дожить до завтра."}]},
+  {q: "У тебя был наставник. Кто? Испытание: брось d10 (5+ — научил хорошо)", roll: true,
+    ok: {skills: {стрельба: 2}, bio: "Наставник передал тебе главное — хватку и меткость."},
+    fail: {skills: {внимательность: 1}, bio: "Наставник пропал рано. Пришлось учиться на своих ошибках."}},
+  {q: "Самая тяжёлая история твоей жизни?", opts: [
+    {t: "Предательство напарника", skills: {внимательность: 1}, bio: "Тебя продали те, кому доверял."},
+    {t: "Провальная операция", skills: {"первая-помощь": 1}, bio: "Ты единственный, кто вышел живым из той ночи."},
+    {t: "Долг банде", skills: {убеждение: 1}, bio: "Ты всё ещё должен не тем людям."},
+    {t: "Ничего особенного", bio: "Пока что жизнь обходила стороной."}]},
+  {q: "Есть ли у тебя человек, на которого можно положиться?", opts: [
+    {t: "Да, друг", skills: {убеждение: 1}, bio: "Есть один человек, который прикроет спину."},
+    {t: "Нет, доверять никому", skills: {скрытность: 1}, bio: "Ты сам себе команда."}]},
+  {q: "Выбери первый ствол", opts: [
+    {t: "Нож-Стилет", weapons: ["стилет"], bio: "Начинал с лезвия в кармане."},
+    {t: "M1911", weapons: ["m1911"], bio: "Первым стволом был дедовский M1911."},
+    {t: "Бита", weapons: ["бита"], bio: "Первым оружием была бита и тяжёлые кулаки."}]}
+];
+var crMode = "tpl";
+var crTpl = "";
+var crStep = 0;
+var crSkills = {};
+var crWeapons = [];
+var crBio = [];
+
+function openCreator() {
+  showMain("creator");
+  renderCreator();
+}
+function crSetMode(m) {
+  crMode = m;
+  crStep = 0;
+  crSkills = {};
+  crWeapons = [];
+  crBio = [];
+  var btns = document.querySelectorAll(".cr-mode");
+  for (var i = 0; i < btns.length; i++)
+    btns[i].className = "sbtn cr-mode" + (btns[i].getAttribute("data-m") === m ? " on" : "");
+  renderCreator();
+}
+function crRoll() {
+  return 1 + Math.floor(Math.random() * 10);
+}
+function crApplyOpt(o) {
+  var k;
+  if (o.skills) for (k in o.skills) crSkills[k] = (crSkills[k] || 0) + o.skills[k];
+  if (o.weapons) for (k in o.weapons) crWeapons.push(o.weapons[k]);
+  if (o.bio) crBio.push(o.bio);
+}
+function renderCreator() {
+  var body = byId("cr-body");
+  if (crMode === "manual") {
+    body.innerHTML = '<label>Био</label><textarea id="cr-bio" rows="3"></textarea>' +
+      '<label>Внешность</label><textarea id="cr-looks" rows="2"></textarea>' +
+      '<label>Цели</label><textarea id="cr-goals" rows="2"></textarea>' +
+      '<label>Связи</label><textarea id="cr-ties" rows="2"></textarea>' +
+      '<div class="sd">Стартовый набор: стилет, кевларовая футболка, 2 аптечки, 1000 £.</div>';
+    return;
+  }
+  if (crMode === "tpl") {
+    api("/api/templates?initData=" + encodeURIComponent(ID), null, function(d) {
+      if (!d || !d.ok) { body.innerHTML = '<div class="empty">шаблоны не загрузились</div>'; return; }
+      var h = "";
+      for (var key in d.templates) {
+        var t = d.templates[key];
+        h += '<button class="buy cr-tpl" data-k="' + esc(key) + '" style="text-align:left">' +
+             '<b>' + esc(t.label) + '</b><span class="d">' + esc(t.desc) + '</span>' +
+             '<span class="d">Снаряжение: ' + esc(t.weapons.map(function(x){return x;}).join(", ")) +
+             ' · ' + t.money + ' £</span></button>';
+      }
+      body.innerHTML = h;
+      var btns = document.querySelectorAll(".cr-tpl");
+      for (var i = 0; i < btns.length; i++) {
+        (function(b) {
+          b.onclick = function() {
+            crTpl = b.getAttribute("data-k");
+            var btns2 = document.querySelectorAll(".cr-tpl");
+            for (var j = 0; j < btns2.length; j++) btns2[j].style.borderColor = "";
+            b.style.borderColor = "var(--ok)";
+          };
+        })(btns[i]);
+      }
+    });
+    return;
+  }
+  /* quest */
+  if (crStep >= LIFEPATH.length) {
+    body.innerHTML = '<div class="sd"><b>Твоя история:</b><br>' + esc(crBio.join(" ")) + '</div>' +
+      '<div class="sd">Навыки: ' + esc(Object.keys(crSkills).map(function(k){return k + " +" + crSkills[k];}).join(", ") || "—") + '</div>' +
+      '<div class="sd">Ствол: ' + esc(crWeapons.join(", ")) + '</div>' +
+      '<div class="sd">Дополнительно: кевларовая футболка, 2 аптечки.</div>';
+    return;
+  }
+  var st = LIFEPATH[crStep];
+  var h = '<div class="section">' + (crStep + 1) + '/' + LIFEPATH.length + ' · ' + esc(st.q) + '</div>';
+  if (st.roll) {
+    h += '<button class="buy cr-roll">🎲 Бросить d10</button><div id="cr-roll-result"></div>';
+  } else {
+    for (var i = 0; i < st.opts.length; i++) {
+      h += '<button class="buy cr-opt" data-i="' + i + '" style="text-align:left">' + esc(st.opts[i].t) + '</button>';
+    }
+  }
+  body.innerHTML = h;
+  var opts = document.querySelectorAll(".cr-opt");
+  for (var j = 0; j < opts.length; j++) {
+    (function(b) {
+      b.onclick = function() {
+        crApplyOpt(st.opts[parseInt(b.getAttribute("data-i"), 10)]);
+        crStep++;
+        renderCreator();
+      };
+    })(opts[j]);
+  }
+  var roll = document.querySelector(".cr-roll");
+  if (roll) {
+    roll.onclick = function() {
+      var v = crRoll();
+      var good = v >= (st.q.indexOf("семь") !== -1 ? 6 : st.q.indexOf("наставник") !== -1 ? 5 : 6);
+      var res = good ? st.ok : st.fail;
+      crApplyOpt(res);
+      byId("cr-roll-result").innerHTML = '<div class="sd">🎲 Выпало <b>' + v + '</b> — ' +
+        (good ? "успех" : "неудача") + '</div>';
+      setTimeout(function() { crStep++; renderCreator(); }, 900);
+      roll.disabled = true;
+    };
+  }
+}
+byId("cr-apply").onclick = function() {
+  var data = {mode: crMode, name: byId("cr-name").value, age: byId("cr-age").value};
+  if (crMode === "manual") {
+    data.bio = (byId("cr-bio") || {}).value || "";
+    data.looks = (byId("cr-looks") || {}).value || "";
+    data.goals = (byId("cr-goals") || {}).value || "";
+    data.ties = (byId("cr-ties") || {}).value || "";
+  }
+  if (crMode === "tpl") data.template = crTpl;
+  if (crMode === "quest") {
+    data.skills = crSkills;
+    data.weapons = crWeapons;
+    data.bio = crBio.join(" ");
+    data.looks = "";
+    data.goals = "";
+    data.ties = "";
+    data.armor = ["кфутболка"];
+  }
+  api("/api/char_create?initData=" + encodeURIComponent(ID), {method: "POST", body: JSON.stringify({data: data})},
+      function(d) {
+        if (d && d.ok) {
+          crStep = 0; crSkills = {}; crWeapons = []; crBio = []; crTpl = "";
+          showMain("roster");
+          openChar("__me__");
+        }
+      });
+};
+var crModeBtns = document.querySelectorAll(".cr-mode");
+for (var cm = 0; cm < crModeBtns.length; cm++) {
+  (function(b) {
+    b.onclick = function() { crSetMode(b.getAttribute("data-m")); };
+  })(crModeBtns[cm]);
+}
 
 var toastTimer = null;
 function toast(msg) {
@@ -938,7 +1128,7 @@ var isAdminFlag = false;
 function renderRoster(people, admin) {
   isAdminFlag = !!admin;
   byId("r-title").textContent = "Анкеты" + (admin ? " · 🛡 админ: тап = правка" : " · тап = просмотр");
-  var html = '<button class="buy" data-n="__me__" style="border-color:var(--ok);color:var(--ok)">➕ Создать свою анкету</button>';
+  var html = '<button class="buy" data-n="__creator__" style="border-color:var(--ok);color:var(--ok)">➕ Создать свою анкету</button>';
   for (var i = 0; i < people.length; i++) {
     var p = people[i];
     html += '<button class="buy' + (p.you ? ' me-row' : '') + '" data-n="' +
@@ -954,7 +1144,9 @@ function renderRoster(people, admin) {
   for (var j = 0; j < btns.length; j++) {
     (function(btn) {
       btn.onclick = function() {
-        openChar(btn.getAttribute("data-n"));
+        var n = btn.getAttribute("data-n");
+        if (n === "__creator__") openCreator();
+        else openChar(n);
       };
     })(btns[j]);
   }
@@ -983,15 +1175,39 @@ function loadShop() {
   });
 }
 function renderShop() {
-  var list = (shopData && shopData[shopCat]) ? shopData[shopCat] : [];
+  if (!shopData) return;
+  var order = ["pistols", "smg", "shotguns", "rifles", "melee", "other"];
+  var catNames = {pistols: "🔫 Пистолеты", smg: "💨 Пистолеты-пулемёты", shotguns: "💥 Дробовики",
+                  rifles: "🎯 Винтовки", melee: "🗡 Холодное оружие", other: "📦 Другое"};
   var html = "";
-  for (var i = 0; i < list.length; i++) {
-    html += '<button class="buy" data-key="' + list[i].key + '">' + esc(list[i].name) +
-            ' <span class="p">· ' + list[i].price + ' £</span>' +
-            (list[i].wcode ? '<span class="d" style="color:var(--ok)">КОД: ' + esc(list[i].wcode) + '</span>' : '') +
-            '<span class="d">' + esc(list[i].desc) + '</span></button>';
+  function catSection(title, items) {
+    if (!items.length) return "";
+    var h = '<div class="shopcat"><div class="cat-head" onclick="var b=this.nextElementSibling;b.style.display=(b.style.display===\'none\'?\'\':\'none\')">' +
+            title + ' <span style="color:var(--muted-foreground,#8b93a7)">(' + items.length + ')</span> <span class="arrow" style="float:right">›</span></div>' +
+            '<div class="cat-body" style="display:none">';
+    for (var i = 0; i < items.length; i++) {
+      h += '<button class="buy" data-key="' + items[i].key + '">' + esc(items[i].name) +
+           ' <span class="p">· ' + items[i].price + ' £</span>' +
+           (items[i].wcode ? '<span class="d" style="color:var(--ok)">КОД: ' + esc(items[i].wcode) + '</span>' : '') +
+           '<span class="d">' + esc(items[i].desc) + '</span></button>';
+    }
+    return h + '</div></div>';
   }
-  if (!list.length) html = '<div class="empty">— пусто —</div>';
+  var weapons = shopData.weapons || [];
+  for (var c = 0; c < order.length; c++) {
+    var grp = [];
+    for (var w = 0; w < weapons.length; w++)
+      if ((weapons[w].cat || "other") === order[c]) grp.push(weapons[w]);
+    html += catSection(catNames[order[c]], grp);
+  }
+  html += catSection("🛡 Броня: голова", shopData.armor ? shopData.armor.filter(function(a){return a.slot==="head";}) : []);
+  html += catSection("🛡 Броня: тело", shopData.armor ? shopData.armor.filter(function(a){return a.slot==="body";}) : []);
+  html += catSection("🛡 Броня: ноги", shopData.armor ? shopData.armor.filter(function(a){return a.slot==="legs";}) : []);
+  html += catSection("🥾 Обувь", shopData.armor ? shopData.armor.filter(function(a){return a.slot==="feet";}) : []);
+  html += catSection("🧤 Перчатки", shopData.armor ? shopData.armor.filter(function(a){return a.slot==="gloves";}) : []);
+  html += catSection("🦾 Импланты", shopData.implants || []);
+  html += catSection("🎯 Патроны", shopData.ammo || []);
+  html += catSection("🧰 Снаряжение", shopData.gear || []);
   byId("shop-list").innerHTML = html;
   var btns = document.querySelectorAll("#shop-list .buy");
   for (var j = 0; j < btns.length; j++) {
