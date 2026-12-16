@@ -103,8 +103,8 @@
   .navitem .arrow { color: var(--muted-foreground, #8b93a7); font-size: 18px; }
   .navitem:active { background: rgba(255,46,136,.08); }
   .me-row { border-color: var(--ok); }
-  .cr-modes { display: flex; gap: 6px; margin-bottom: 10px; }
-  .cr-modes .sbtn { flex: 1; text-align: center; }
+  .cr-modes { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .cr-modes .sbtn { text-align: left; padding: 8px 12px; font-size: 13px; width: 100%; }
   .cr-modes .sbtn.on { border-color: var(--accent); color: var(--accent); }
   .cat-head { background: #101828; border: 1px solid var(--line); border-radius: 9px;
     padding: 10px 12px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 8px; }
@@ -148,11 +148,11 @@
       <div class="section">📋 Создание анкеты</div>
       <div class="cr-modes">
         <button class="sbtn cr-mode on" data-m="tpl">📚 Шаблон</button>
-        <button class="sbtn cr-mode" data-m="quest">🎲 Лифепуть</button>
+        <button class="sbtn cr-mode" data-m="quest">🎲 Тест</button>
         <button class="sbtn cr-mode" data-m="manual">✍ Вручную</button>
       </div>
       <label>Имя</label>
-      <input id="cr-name" maxlength="24">
+      <input type="text" id="cr-name" maxlength="24">
       <label>Возраст</label>
       <input id="cr-age" type="number" min="16" max="80" value="22">
       <div id="cr-body"></div>
