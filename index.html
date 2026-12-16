@@ -430,13 +430,18 @@ function renderHealth(st) {
     var put = null;
     for (var i2 = 0; i2 < st.implants.length; i2++)
       if (st.implants[i2].slot === slotKey) { put = st.implants[i2]; break; }
+    var wd = (st.wound_slots || {})[slotKey] || 0;
     ih += '<div class="section">' + slotLabel + '</div>';
     if (put) {
       ih += '<div class="stepper"><span style="color:var(--ok)">🦾 ' + esc(put.name) +
             '</span><span class="btns"><button class="sbtn" data-op="implant_out" data-k="' +
             put.key + '">вынуть</button></span></div>';
-    } else {
-      ih += '<div class="empty">— пусто — купи и вшей из «🎒 Инв» —</div>';
+    }
+    if (wd) {
+      ih += '<div class="stepper"><span style="color:var(--accent)">⚠ ТРАВМА (−' + wd + ' к броскам)</span></div>';
+    }
+    if (!put && !wd) {
+      ih += '<div class="empty">— пусто —</div>';
     }
   }
   byId("h-implants").innerHTML = ih;
