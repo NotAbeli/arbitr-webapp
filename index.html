@@ -146,16 +146,18 @@
   <div id="view-creator" style="display:none">
     <div class="card">
       <div class="section">📋 Создание анкеты</div>
-      <label>Имя <span style="color:var(--muted-foreground,#8b93a7);font-size:11px">(можно сгенерировать)</span></label>
-      <div style="display:flex;gap:6px">
-        <input type="text" id="cr-name" maxlength="24" style="flex:1">
-        <button class="sbtn" id="cr-genname" style="padding:8px 12px">🎲</button>
+      <div id="cr-personal">
+        <label>Имя <span style="color:var(--muted-foreground,#8b93a7);font-size:11px">(можно сгенерировать)</span></label>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="cr-name" maxlength="24" style="flex:1">
+          <button class="sbtn" id="cr-genname" style="padding:8px 12px">🎲</button>
+        </div>
+        <label>Возраст</label>
+        <input type="number" id="cr-age" min="16" max="80" value="22">
       </div>
-      <label>Возраст</label>
-      <input type="number" id="cr-age" min="16" max="80" value="22">
       <div class="section" style="margin-top:16px">Как создаём?</div>
       <div id="cr-body"></div>
-      <button class="buy" id="cr-apply" style="border-color:var(--ok);color:var(--ok)">Готово</button>
+      <button class="buy" id="cr-apply" style="border-color:var(--ok);color:var(--ok);display:none">Готово</button>
     </div>
   </div>
 
@@ -526,25 +528,28 @@ var LIFEPATH = [
     {t: "Сити, корп-кварталы", skills: {"эл-безопас": 2}, stats: {удача: 1}, bio: "воспитан в стеклянных башнях Сити, среди денег и камер"},
     {t: "Доклендс, портовые дворы", skills: {рукопаш: 2}, stats: {кул: 1}, bio: "портовые дворы Доклендса закалили тело и характер"},
     {t: "Окраины, за кольцом", skills: {стрельба: 2}, money: 150, bio: "вырос за кольцом, где детей учат целиться"}]},
-  {age: 16, q: "16 лет. Что стало с твоей семьёй? Испытание: d10, 6+ — успех", roll: 6,
-    ok: {skills: {уклонение: 2}, money: 150, bio: "семья уцелела в той передряге, хоть и не без потерь"},
-    fail: {skills: {рукопаш: 2}, stats: {воля: 1}, bio: "семья потеряна — осталось горе, злость и никого за спиной"}},
-  {age: 18, q: "18 лет. Первое большое дело. Какое?", opts: [
+  {age: 16, q: "16 лет. Беда пришла в твой дом.", roll: 6,
+    ok: {t: "семья выстояла", skills: {уклонение: 2}, money: 150, bio: "семья выстояла в той передряге, хоть и не без потерь"},
+    fail: {t: "семья потеряна", skills: {рукопаш: 2}, stats: {воля: 1}, bio: "семья потеряна — осталось горе, злость и никого за спиной"}},
+  {age: 18, q: "18 лет. Первое большое дело.", opts: [
     {t: "Угон машины", skills: {вождение: 2}, money: 200, bio: "первым делом был угон — быстро, грязно, прибыльно"},
     {t: "Стрелка с бандой", skills: {рукопаш: 2}, stats: {кул: 1}, bio: "в 18 ты держал стрелку с бандой и не дрогнул"},
     {t: "Взлом офиса", skills: {"эл-безопас": 2}, money: 250, bio: "первый взлом офиса прошёл тихо и красиво"},
-    {t: "Курьерство для тёмных дядек", skills: {скрытность: 2}, money: 120, bio: "возил посылки, о которых лучше не спрашивать"}]},
-  {age: 20, q: "20 лет. Наставник взял тебя в дело. Испытание: d10, 5+ — научил как надо", roll: 5,
-    ok: {skills: {стрельба: 3}, bio: "наставник передал главное: хватку и меткость"},
-    fail: {skills: {внимательность: 2}, bio: "наставник пропал рано, учиться пришлось на своих ошибках"}},
-  {age: 22, q: "22 года. Самая тяжёлая история твоей жизни?", opts: [
-    {t: "Предательство напарника", skills: {внимательность: 2}, stats: {эмп: -1}, bio: "тебя продали те, кому доверял больше всего"},
+    {t: "Курьерство для тёмных дядек", skills: {скрытность: 2}, money: 120, bio: "возил посылки, о которых лучше не спрашивать"},
+    {t: "Работа на банду из своего района", req: "Ист-Энд", skills: {запугивание: 2}, money: 200, bio: "местная банда взяла тебя на побегушки, а ты стал своим"},
+    {t: "Взлом через корпоративный бэкдор", req: "Сити", skills: {кибертех: 2}, money: 300, bio: "бэкдор в корпоративной сети — твоя первая легенда"}]},
+  {age: 20, q: "20 лет. Наставник взял тебя под крыло.", roll: 5,
+    ok: {t: "наставник научил", skills: {стрельба: 3}, bio: "наставник передал главное: хватку и меткость"},
+    fail: {t: "наставник пропал", skills: {внимательность: 2}, bio: "наставник пропал рано, учиться пришлось на своих ошибках"}},
+  {age: 22, q: "22 года. Самое тяжёлое в твоей жизни.", opts: [
+    {t: "Тебя продали свои", skills: {внимательность: 2}, stats: {эмп: -1}, bio: "тебя продали те, кому доверял больше всего"},
     {t: "Провальная операция", skills: {"первая-помощь": 2}, bio: "ты один вышел живым из той ночи и научился латать раны"},
     {t: "Долг банде", skills: {убеждение: 2}, money: -100, bio: "ты всё ещё должен не тем людям"},
-    {t: "Ты обманул того, кто доверял", skills: {запугивание: 2}, stats: {эмп: -1}, bio: "ты предал первого — и с тех пор спишь плохо"}]},
-  {age: 24, q: "24 года. Есть кто-то, на кого можно положиться?", opts: [
-    {t: "Да, друг детства", skills: {убеждение: 2}, bio: "есть один человек, который прикроет спину"},
-    {t: "Нет, доверять никому", skills: {скрытность: 2}, stats: {воля: 1}, bio: "ты сам себе команда"}]},
+    {t: "Война с той самой бандой", req: "Стрелка с бандой", skills: {рукопаш: 3}, bio: "стрелка переросла в войну — ты выжил, и это дорогого стоит"}]},
+  {age: 24, q: "24 года. Кто прикрывает твою спину?", opts: [
+    {t: "Друг детства", skills: {убеждение: 2}, bio: "есть один человек, который прикроет спину"},
+    {t: "Никто. И это сделало тебя опасным", req: "семья потеряна", skills: {скрытность: 3}, stats: {воля: 1}, bio: "после потери семьи ты никому не позволил подойти близко"},
+    {t: "Тот, кто вытащил тебя после предательства", req: "Тебя продали свои", skills: {убеждение: 2}, stats: {эмп: 1}, bio: "после предательства был один человек, который вернул веру — на него и держишься"}]},
   {q: "Выбери первый ствол", opts: [
     {t: "Нож-Стилет", weapons: ["стилет"], bio: "начинал с лезвия в кармане"},
     {t: "M1911", weapons: ["m1911"], bio: "первым стволом был дедовский M1911"},
@@ -557,6 +562,7 @@ var crSkills = {};
 var crStatsDelta = {};
 var crWeapons = [];
 var crBio = [];
+var crHistory = [];
 var crMoney = 0;
 var crRerollLeft = 1;
 var crLocked = false;
@@ -573,6 +579,7 @@ function crSetMode(m) {
   crStatsDelta = {};
   crWeapons = [];
   crBio = [];
+  crHistory = [];
   crMoney = 0;
   crRerollLeft = 1;
   crLocked = false;
@@ -585,6 +592,7 @@ function crBackToPick() {
   crStatsDelta = {};
   crWeapons = [];
   crBio = [];
+  crHistory = [];
   crMoney = 0;
   crRerollLeft = 1;
   crLocked = false;
@@ -602,6 +610,7 @@ function crRoll() {
 }
 function crApplyOpt(o) {
   var k;
+  if (o.t) crHistory.push(o.t);
   if (o.skills) for (k in o.skills) crSkills[k] = (crSkills[k] || 0) + o.skills[k];
   if (o.stats) for (k in o.stats) crStatsDelta[k] = (crStatsDelta[k] || 0) + o.stats[k];
   if (o.weapons) for (k in o.weapons) crWeapons.push(o.weapons[k]);
@@ -619,7 +628,11 @@ function crBonusText(o) {
 }
 function renderCreator() {
   var body = byId("cr-body");
+  var personal = byId("cr-personal");
+  var apply = byId("cr-apply");
   if (!crMode) {
+    personal.style.display = "";
+    apply.style.display = "none";
     body.innerHTML = '<button class="buy cr-pick" data-m="tpl" style="text-align:left">📚 Шаблон — взять архетип и подправить</button>' +
       '<button class="buy cr-pick" data-m="quest" style="text-align:left">🎲 Тест — события по годам жизни, броски d10</button>' +
       '<button class="buy cr-pick" data-m="manual" style="text-align:left">✍ Вручную — заполнить самому</button>' +
@@ -634,14 +647,19 @@ function renderCreator() {
   }
   var head = crHeader();
   if (crMode === "manual") {
+    personal.style.display = "";
+    apply.style.display = "";
     body.innerHTML = head + '<label>Био</label><textarea id="cr-bio" rows="3"></textarea>' +
       '<label>Внешность</label><textarea id="cr-looks" rows="2"></textarea>' +
       '<label>Цели</label><textarea id="cr-goals" rows="2"></textarea>' +
       '<label>Связи</label><textarea id="cr-ties" rows="2"></textarea>' +
       '<div class="sd">Стартовый набор: стилет, кевларовая футболка, 2 аптечки, 1000 £.</div>';
+    bindCrBack();
     return;
   }
   if (crMode === "tpl") {
+    personal.style.display = "";
+    apply.style.display = "";
     api("/api/templates?initData=" + encodeURIComponent(ID), null, function(d) {
       if (!d || !d.ok) { body.innerHTML = '<div class="empty">шаблоны не загрузились</div>'; return; }
       var h = "";
@@ -670,24 +688,32 @@ function renderCreator() {
   }
   /* quest */
   if (crStep >= LIFEPATH.length) {
+    personal.style.display = "";
+    apply.style.display = "";
     body.innerHTML = head + '<div class="section">История готова</div>' +
       '<div class="sd">' + esc(crBio.join(" ")) + '</div>' +
       '<div class="sd">Навыки: ' + esc(Object.keys(crSkills).map(function(k){return k + " +" + crSkills[k];}).join(", ") || "—") + '</div>' +
       (Object.keys(crStatsDelta).length ? '<div class="sd">Статы: ' + esc(Object.keys(crStatsDelta).map(function(k){return k + " " + (crStatsDelta[k] > 0 ? "+" : "") + crStatsDelta[k];}).join(", ")) + '</div>' : "") +
       '<div class="sd">Ствол: ' + esc(crWeapons.join(", ")) + ' · Кошелёк: ' + (1000 + crMoney) + ' £</div>' +
-      '<div class="sd">Дополнительно: кевларовая футболка, 2 аптечки.</div>';
+      '<div class="sd">Дополнительно: кевларовая футболка, 2 аптечки.</div>' +
+      '<div class="sd">Осталось проверить имя и возраст выше — и жми «Готово».</div>';
+    bindCrBack();
     return;
   }
+  personal.style.display = "none";
+  apply.style.display = "none";
   var st = LIFEPATH[crStep];
   var h = head + '<div class="section">' + (crStep + 1) + '/' + LIFEPATH.length +
           (st.age ? ' · ' + st.age + ' лет' : '') + '</div><div class="sd"><b>' + esc(st.q) + '</b></div>';
   if (st.roll) {
-    h += '<button class="buy cr-roll"' + (crLocked ? ' disabled style="opacity:.4"' : '') + '>🎲 Бросить d10</button>' +
+    h += '<button class="buy cr-roll">🎲 Бросить</button>' +
          '<div id="cr-roll-result"></div><div id="cr-next"></div>';
   } else {
     h += '<div id="cr-opt-list">';
     for (var i = 0; i < st.opts.length; i++) {
-      h += '<button class="buy cr-opt" data-i="' + i + '" style="text-align:left">' + esc(st.opts[i].t) + '</button>';
+      var o = st.opts[i];
+      if (o.req && crHistory.indexOf(o.req) === -1) continue;
+      h += '<button class="buy cr-opt" data-i="' + i + '" style="text-align:left">' + esc(o.t) + '</button>';
     }
     h += '</div><div id="cr-next"></div>';
   }
@@ -715,17 +741,17 @@ function renderCreator() {
   if (roll) {
     roll.onclick = function() {
       if (crLocked) return;
-      crLocked = true;
       var v = crRoll();
       var good = v >= st.roll;
       var res = good ? st.ok : st.fail;
       crApplyOpt(res);
       byId("cr-roll-result").innerHTML = '<div class="sd" style="color:' + (good ? "var(--ok)" : "var(--accent)") +
-        '">🎲 Выпало <b>' + v + '</b> (нужно ' + st.roll + '+) — ' + (good ? "успех" : "неудача") +
-        '. ' + esc(crBonusText(res) ? "(" + crBonusText(res) + ")" : "") + '</div>';
+        '">🎲 <b>' + v + '</b> — ' + esc(res.t) + '. ' +
+        esc(crBonusText(res) ? "(" + crBonusText(res) + ")" : "") + '</div>';
+      roll.disabled = true;
       var h2 = '';
       if (!good && crRerollLeft > 0) {
-        h2 = '<button class="buy cr-reroll">🔄 Перебросить (' + crRerollLeft + ' осталось)</button> ';
+        h2 += '<button class="buy cr-reroll">🔄 Перебросить</button> ';
       }
       h2 += '<button class="buy cr-next-btn" style="border-color:var(--accent);color:var(--accent)">→</button>';
       byId("cr-next").innerHTML = h2;
@@ -738,8 +764,8 @@ function renderCreator() {
           var res2 = good2 ? st.ok : st.fail;
           crApplyOpt(res2);
           byId("cr-roll-result").innerHTML = '<div class="sd" style="color:' + (good2 ? "var(--ok)" : "var(--accent)") +
-            '">🎲 Переброс: <b>' + v2 + '</b> (нужно ' + st.roll + '+) — ' + (good2 ? "успех" : "неудача") +
-            '. ' + esc(crBonusText(res2) ? "(" + crBonusText(res2) + ")" : "") + '</div>';
+            '">🎲 <b>' + v2 + '</b> — ' + esc(res2.t) + '. ' +
+            esc(crBonusText(res2) ? "(" + crBonusText(res2) + ")" : "") + '</div>';
           if (rr.parentNode) rr.parentNode.removeChild(rr);
         };
       }
@@ -788,7 +814,7 @@ byId("cr-apply").onclick = function() {
       function(d) {
         if (d && d.ok) {
           crStep = 0; crSkills = {}; crStatsDelta = {}; crWeapons = []; crBio = []; crMoney = 0;
-          crRerollLeft = 1; crLocked = false; crTpl = "";
+          crHistory = []; crRerollLeft = 1; crLocked = false; crTpl = "";
           showMain("roster");
           openChar("__me__");
         }
