@@ -1043,9 +1043,10 @@ function renderSheet(st) {
   renderHealth(st);
   renderInv(st);
   var ad = byId("admin-delete");
-  if (targetName && isAdminFlag) {
+  if (isAdminFlag) {
+    var delName = targetName || (st.name || "");
     ad.innerHTML = '<button class="buy" id="admin-del-btn" style="border-color:var(--accent);color:var(--accent)">🗑 Удалить анкету «' +
-                   esc(targetName) + '»</button>';
+                   esc(delName) + '»</button>';
     var delBtn = byId("admin-del-btn");
     var armed = false;
     delBtn.onclick = function() {
@@ -1055,7 +1056,7 @@ function renderSheet(st) {
         return;
       }
       api("/api/char_delete?initData=" + encodeURIComponent(ID),
-          {method: "POST", body: JSON.stringify({name: targetName})},
+          {method: "POST", body: JSON.stringify({name: delName})},
           function(d) {
             if (d && d.ok) { showMain("roster"); }
             else { ad.innerHTML = '<div class="empty">' + esc((d && d.error) || "ошибка") + '</div>'; }
