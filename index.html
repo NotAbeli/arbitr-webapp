@@ -89,6 +89,7 @@
   }
   .sbtn:active { background: rgba(255,46,136,.15); }
   .sbtn.off { opacity: .3; pointer-events: none; }
+  .sd { font-size: 12px; color: var(--muted-foreground, #8b93a7); padding: 3px 0 1px; }
   .wear {
     background: #0a0f1e; border: 1px solid var(--line); color: var(--fg);
     width: 100%; text-align: left; border-radius: 9px; padding: 9px 12px;
@@ -155,7 +156,7 @@
       <button class="wear" id="h-medkit">💉 Аптечка (<span id="h-medcount">0</span>) — +20 HP</button>
     </div>
     <div class="card">
-      <div class="section">🦾 Вшитые импланты (тап — вынуть)</div>
+      <div class="section">Ячейки имплантов (пустую — вшей из «🎒 Инв»)</div>
       <div id="h-implants"></div>
     </div>
   </div>
@@ -203,24 +204,42 @@ var ID = "";
 try { ID = (tg && tg.initData) ? String(tg.initData) : ""; } catch (e) { ID = ""; }
 
 var ALL_SKILLS = [
-  ["внимательность","Внимательность","ИНТ"],["баз-тех","Базовые технологии","ИНТ"],
-  ["образование","Образование","ИНТ"],["интерфейс","Интерфейс","ИНТ"],
-  ["локал-эксперт","Локальный эксперт","ИНТ"],["маркетинг","Маркетинг","ИНТ"],
-  ["инструмент","Игра на инструменте","ИНТ"],["атлетика","Атлетика","РЕФ"],
-  ["рукопаш","Рукопашный бой","РЕФ"],["уклонение","Уклонение","РЕФ"],
-  ["бо-искусства","Боевые искусства","РЕФ"],["ближний-бой","Оружие ближнего боя","РЕФ"],
-  ["вождение","Вождение","РЕФ"],["пилотирование","Пилотирование","РЕФ"],
-  ["стрельба","Стрельба","РЕФ"],["скрытность","Скрытность","РЕФ"],
-  ["авиатех","Авиатехника","ТЕХ"],["кибертех","Кибертехнологии","ТЕХ"],
-  ["эл-безопас","Электроника/безопасность","ТЕХ"],["первая-помощь","Первая помощь","ТЕХ"],
-  ["импровизация","Импровизация","ТЕХ"],["рисование","Рисование/скульпт","ТЕХ"],
-  ["фото","Фото/видео","ТЕХ"],["носимые-тех","Носимые технологии","ТЕХ"],
-  ["оружей-тех","Оружейные технологии","ТЕХ"],["чел-восприятие","Человеческое восприятие","КУЛ"],
-  ["запугивание","Запугивание","КУЛ"],["перформанс","Перформанс","КУЛ"],
-  ["убеждение","Убеждение","КУЛ"],["груминг","Личный груминг","КУЛ"],
-  ["стиль","Стиль","КУЛ"],["торговля","Торговля","КУЛ"],
-  ["концентрация","Концентрация","ВОЛЯ"],["гибкость","Гибкость","ВОЛЯ"],
-  ["выносливость","Выносливость","ВОЛЯ"],["стойкость","Стойкость к пыткам","ВОЛЯ"]
+  ["внимательность","Внимательность","ИНТ","Заметить засаду, хвост, деталь на месте"],
+  ["баз-тех","Базовые технологии","ИНТ","Починить кран, замок, бытовую технику"],
+  ["образование","Образование","ИНТ","Знания, история, наука, эрудиция"],
+  ["интерфейс","Интерфейс","ИНТ","Взлом сетей и систем (главный навык нетраннера)"],
+  ["локал-эксперт","Локальный эксперт","ИНТ","Знать район: кто, где, почём"],
+  ["маркетинг","Маркетинг","ИНТ","Продать что угодно и кому угодно"],
+  ["инструмент","Игра на инструменте","ИНТ","Выступления с инструментом (рокер)"],
+  ["атлетика","Атлетика","РЕФ","Прыжки, лазание, сила, рывки"],
+  ["рукопаш","Рукопашный бой","РЕФ","Кулаки, удары, захваты"],
+  ["уклонение","Уклонение","РЕФ","Уйти от выстрела и удара"],
+  ["бо-искусства","Боевые искусства","РЕФ","Отработанные техники, точечные удары"],
+  ["ближний-бой","Оружие ближнего боя","РЕФ","Ножи, мечи, дубинки"],
+  ["вождение","Вождение","РЕФ","Машины и байки, погони"],
+  ["пилотирование","Пилотирование","РЕФ","Авиация и дроны"],
+  ["стрельба","Стрельба","РЕФ","Все стрелковые стволы"],
+  ["скрытность","Скрытность","РЕФ","Пробраться тайком, спрятаться"],
+  ["авиатех","Авиатехника","ТЕХ","Ремонт и тюнинг авиации"],
+  ["кибертех","Кибертехнологии","ТЕХ","Импланты, прошивки, кибер-хирургия"],
+  ["эл-безопас","Электроника/безопасность","ТЕХ","Замки, сигнализации, схемы"],
+  ["первая-помощь","Первая помощь","ТЕХ","Стабилизировать раненого"],
+  ["импровизация","Импровизация","ТЕХ","Смастерить нужное из мусора"],
+  ["рисование","Рисование/скульпт","ТЕХ","Изобразительное искусство"],
+  ["фото","Фото/видео","ТЕХ","Съёмка и монтаж"],
+  ["носимые-тех","Носимые технологии","ТЕХ","Ношенные девайсы и гаджеты"],
+  ["оружей-тех","Оружейные технологии","ТЕХ","Разобрать и собрать любой ствол"],
+  ["чел-восприятие","Человеческое восприятие","КУЛ","Читать людей, заметить ложь"],
+  ["запугивание","Запугивание","КУЛ","Заставить говорить от страха"],
+  ["перформанс","Перформанс","КУЛ","Сцена, толпа, шоу"],
+  ["убеждение","Убеждение","КУЛ","Договориться словами"],
+  ["груминг","Личный груминг","КУЛ","Выглядеть на миллион"],
+  ["стиль","Стиль","КУЛ","Мода и статус на улице"],
+  ["торговля","Торговля","КУЛ","Цены, скидки, торг"],
+  ["концентрация","Концентрация","ВОЛЯ","Держать фокус под давлением"],
+  ["гибкость","Гибкость","ВОЛЯ","Акробатика, конторсии"],
+  ["выносливость","Выносливость","ВОЛЯ","Долго не уставать"],
+  ["стойкость","Стойкость к пыткам","ВОЛЯ","Терпеть боль и не расколоться"]
 ];
 var SKILL_NAMES = {};
 for (var _i = 0; _i < ALL_SKILLS.length; _i++) SKILL_NAMES[ALL_SKILLS[_i][0]] = ALL_SKILLS[_i][1];
@@ -340,7 +359,8 @@ function renderSheet(st) {
     have[sk.key] = true;
     var minusOff = (sk.level <= 0) ? " off" : "";
     var plusOff = (!skillCan(sk.key, 1)) ? " off" : "";
-    khtml += '<div class="stepper"><span>' + esc(sk.name) + '</span>' +
+    khtml += '<div class="stepper" data-d="[' + candStat(sk) + '] ' + esc(skillDesc(sk.key)) + '"><span>' + esc(sk.name) +
+      ' <i style="color:var(--dim);font-style:normal">(' + candStat(sk) + ')</i></span>' +
       '<span class="btns">' +
       '<button class="sbtn' + minusOff + '" data-op="skill" data-k="' + sk.key + '" data-v="' + (sk.level - 1) + '">−</button>' +
       '<b style="min-width:24px;text-align:center">' + sk.level + '</b>' +
@@ -359,7 +379,19 @@ function renderSheet(st) {
   }
   byId("v-skills").innerHTML = khtml + (extra ? '<div class="section">Добавить навык</div>' + extra : "");
 
+  function candStat(sk) {
+    for (var q = 0; q < ALL_SKILLS.length; q++)
+      if (ALL_SKILLS[q][0] === sk.key) return ALL_SKILLS[q][2];
+    return "";
+  }
+  function skillDesc(key) {
+    for (var q2 = 0; q2 < ALL_SKILLS.length; q2++)
+      if (ALL_SKILLS[q2][0] === key) return ALL_SKILLS[q2][3] || "";
+    return "";
+  }
+
   bindSheetButtons();
+  bindDescToggles("#view-sheet");
   renderHealth(st);
   renderInv(st);
 }
@@ -376,12 +408,30 @@ function renderHealth(st) {
   for (var g = 0; g < st.gear.length; g++) if (st.gear[g].key === "аптечка") med = st.gear[g].count;
   byId("h-medcount").textContent = med;
   byId("h-medkit").style.display = med > 0 ? "" : "none";
+  /* импланты по ячейкам тела */
+  var IMPSLOTS = [
+    ["глаза", "👁 Глаза"], ["модуль-глаза", "👁 Модуль глаза"],
+    ["слух", "👂 Слух"], ["руки", "🦾 Руки"],
+    ["кожа", "🧥 Кожа"], ["ноги", "🦵 Ноги"],
+    ["нерв", "🧠 Нервная система"], ["чип", "💾 Скилл-чип"],
+    ["тело", "❤️ Тело"]
+  ];
   var ih = "";
-  for (var i2 = 0; i2 < st.implants.length; i2++) {
-    ih += '<button class="wear on" data-op="implant_out" data-k="' + st.implants[i2].key + '">🦾 ' +
-          esc(st.implants[i2].name) + ' (' + esc(st.implants[i2].desc) + ') — вынуть</button>';
+  for (var s = 0; s < IMPSLOTS.length; s++) {
+    var slotKey = IMPSLOTS[s][0], slotLabel = IMPSLOTS[s][1];
+    var put = null;
+    for (var i2 = 0; i2 < st.implants.length; i2++)
+      if (st.implants[i2].slot === slotKey) { put = st.implants[i2]; break; }
+    ih += '<div class="section">' + slotLabel + '</div>';
+    if (put) {
+      ih += '<div class="stepper"><span style="color:var(--ok)">🦾 ' + esc(put.name) +
+            '</span><span class="btns"><button class="sbtn" data-op="implant_out" data-k="' +
+            put.key + '">вынуть</button></span></div>';
+    } else {
+      ih += '<div class="empty">— пусто — купи и вшей из «🎒 Инв» —</div>';
+    }
   }
-  byId("h-implants").innerHTML = ih || '<div class="empty">— нет вшитых (бокс — во «🎒 Инв») —</div>';
+  byId("h-implants").innerHTML = ih;
 }
 
 /* ---------- ИНВЕНТАРЬ: слоты + неэкипированное ---------- */
@@ -394,8 +444,7 @@ function renderInv(st) {
     if (sl.item) {
       var ammoInfo = "", btn = "";
       if (sl.slot === "hands" && !sl.melee && sl.mag) {
-        ammoInfo = ' · 🎯 <b>' + (sl.loaded || 0) + '/' + sl.mag + '</b>';
-        btn = '<button class="sbtn" data-op="reload" data-k="1">перебор</button>';
+        ammoInfo = ' · 🎯 ' + (sl.loaded || 0) + '/' + sl.mag;
       } else if (sl.slot !== "hands") {
         btn = '<button class="sbtn" data-op="unequip" data-k="' + sl.slot + '">снять</button>';
       }
@@ -412,21 +461,22 @@ function renderInv(st) {
     var wp = st.weapons[w];
     if (st.equipped_weapon === wp.key) continue;
     any = true;
-    html += '<div class="stepper"><span>🔫 ' + esc(wp.name) + '</span>' +
+    html += '<div class="stepper" data-d="' + esc(wp.desc || "") + '"><span>🔫 ' + esc(wp.name) + '</span>' +
             '<span class="btns"><button class="sbtn" data-op="weapon" data-k="' + wp.key + '">в руки</button></span></div>';
   }
   for (var c = 0; c < st.closet.length; c++) {
     var it = st.closet[c];
     any = true;
-    html += '<div class="stepper"><span>' + esc(it.name) + ' (SP ' + it.sp + ')</span>' +
+    html += '<div class="stepper" data-d="' + esc(it.desc || "") + '"><span>' + esc(it.name) + ' (SP ' + it.sp + ')</span>' +
             '<span class="btns"><button class="sbtn" data-op="equip" data-k="' + it.key +
             '" data-slot="' + it.slot + '">надеть</button></span></div>';
   }
   for (var bx = 0; bx < st.implant_box.length; bx++) {
     var imp = st.implant_box[bx];
     any = true;
-    html += '<div class="stepper"><span>📦 ' + esc(imp.name) + ' (' + esc(imp.desc) + ')</span>' +
-            '<span class="btns"><button class="sbtn" data-op="implant_in" data-k="' + imp.key + '">вшить</button></span></div>';
+    var req = imp.requires ? ' · <span style="color:var(--accent)">нужна база: ' + esc(imp.requires) + '</span>' : '';
+    html += '<div class="stepper" data-d="' + esc(imp.desc) + ' · ячейка: ' + esc(imp.slot) + '"><span>📦 ' + esc(imp.name) +
+            req + '</span><span class="btns"><button class="sbtn" data-op="implant_in" data-k="' + imp.key + '">вшить</button></span></div>';
   }
   for (var am = 0; am < (st.ammo_stock || []).length; am++) {
     var a = st.ammo_stock[am];
@@ -434,15 +484,6 @@ function renderInv(st) {
     html += '<div class="stepper"><span>📦 ' + esc(a.name) + '</span><span class="n">×' + a.count + '</span></div>';
   }
   if (!any) html += '<div class="empty">— всё задействовано —</div>';
-
-  html += '<div class="section">🦾 Вшитые импланты (тап — вынуть в бокс)</div>';
-  var imOut = false;
-  for (var im = 0; im < st.implants.length; im++) {
-    imOut = true;
-    html += '<div class="stepper"><span>🦾 ' + esc(st.implants[im].name) + ' (' + esc(st.implants[im].desc) + ')</span>' +
-            '<span class="btns"><button class="sbtn" data-op="implant_out" data-k="' + st.implants[im].key + '">вынуть</button></span></div>';
-  }
-  if (!imOut) html += '<div class="empty">— нет —</div>';
 
   byId("i-list").innerHTML = html;
   bindInvButtons();
@@ -468,6 +509,27 @@ function bindInvButtons() {
              btn.getAttribute("data-v") || 0, btn.getAttribute("data-slot") || "");
       };
     })(btns[i]);
+  }
+  bindDescToggles("#view-inv");
+}
+
+/* тап по строке с data-d — раскрыть/скрыть описание */
+function bindDescToggles(scope) {
+  var rows = document.querySelectorAll(scope + " .stepper[data-d]");
+  for (var i = 0; i < rows.length; i++) {
+    (function(row) {
+      row.onclick = function(ev) {
+        if (ev.target && ev.target.tagName === "BUTTON") return;
+        var open = row.querySelector(".sd");
+        if (open) { open.remove(); return; }
+        var d = row.getAttribute("data-d");
+        if (!d) return;
+        var div = document.createElement("div");
+        div.className = "sd";
+        div.textContent = d;
+        row.appendChild(div);
+      };
+    })(rows[i]);
   }
 }
 
@@ -523,7 +585,6 @@ function applyLocal(op, key, slot, value) {
         break;
       }
     }
-    delete st.equipped[key];
     return;
   }
   if (op === "weapon") { st.equipped_weapon = key; return; }
@@ -589,11 +650,14 @@ function edit(op, key, value, slot) {
     }
   }
 
-  /* optimistic: мгновенно двигаем локальную модель (без ожидания туннеля) */
-  if (!targetName) {
-    applyLocal(op, key, slot, value);
-    renderSheet(lastState);
-  }
+  /* optimistic: мгновенно двигаем локальную модель (без ожидания туннеля);
+     сбой optimistic не должен ломать отправку */
+  try {
+    if (!targetName) {
+      applyLocal(op, key, slot, value);
+      renderSheet(lastState);
+    }
+  } catch (eOpt) {}
   api("/api/edit", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
@@ -677,7 +741,7 @@ function renderShop() {
   for (var i = 0; i < list.length; i++) {
     html += '<button class="buy" data-key="' + list[i].key + '">' + esc(list[i].name) +
             ' <span class="p">· ' + list[i].price + ' eb</span>' +
-            '<span class="d">' + esc(list[i].desc) + '</span></button>';
+            '<span class="d">[' + esc(list[i].key) + '] ' + esc(list[i].desc) + '</span></button>';
   }
   if (!list.length) html = '<div class="empty">— пусто —</div>';
   byId("shop-list").innerHTML = html;
