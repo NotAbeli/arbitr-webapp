@@ -400,7 +400,7 @@ function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 function showChar(view) {
-  var views = ["sheet", "health", "inv", "shop"];
+  var views = ["roster", "rules", "city", "sheet", "health", "inv", "shop"];
   for (var i = 0; i < views.length; i++) {
     byId("view-" + views[i]).style.display = (views[i] === view) ? "" : "none";
   }
@@ -417,7 +417,7 @@ function loadShopIfEmpty() {
 }
 
 function showMain(view) {
-  var views = ["roster", "rules", "city"];
+  var views = ["roster", "rules", "city", "sheet", "health", "inv", "shop"];
   for (var i = 0; i < views.length; i++) {
     byId("view-" + views[i]).style.display = (views[i] === view) ? "" : "none";
   }
