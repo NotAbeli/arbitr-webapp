@@ -89,7 +89,8 @@
   }
   .sbtn:active { background: rgba(255,46,136,.15); }
   .sbtn.off { opacity: .3; pointer-events: none; }
-  .sd { font-size: 12px; color: var(--muted-foreground, #8b93a7); padding: 3px 0 1px; }
+  .stepper { flex-wrap: wrap; }
+  .sd { flex-basis: 100%; font-size: 12px; color: var(--muted-foreground, #8b93a7); padding: 3px 0 1px; }
   .wear {
     background: #0a0f1e; border: 1px solid var(--line); color: var(--fg);
     width: 100%; text-align: left; border-radius: 9px; padding: 9px 12px;
@@ -202,6 +203,13 @@ var tg = window.Telegram ? window.Telegram.WebApp : null;
 try { if (tg) { tg.expand(); tg.ready(); } } catch (e) {}
 var ID = "";
 try { ID = (tg && tg.initData) ? String(tg.initData) : ""; } catch (e) { ID = ""; }
+if (!ID) {
+  // открыто не из Telegram (браузер/зеркало) — данные недоступны
+  document.addEventListener("DOMContentLoaded", function() {
+    var e = byId("js-error");
+    if (e) { e.textContent = "⚠️ Это зеркало без данных. Открой бота в Telegram: ☰ Меню → Анкета — там всё живое."; }
+  });
+}
 
 var ALL_SKILLS = [
   ["внимательность","Внимательность","ИНТ","Заметить засаду, хвост, деталь на месте"],
@@ -445,9 +453,8 @@ function renderInv(st) {
       var ammoInfo = "", btn = "";
       if (sl.slot === "hands" && !sl.melee && sl.mag) {
         ammoInfo = ' · 🎯 ' + (sl.loaded || 0) + '/' + sl.mag;
-      } else if (sl.slot !== "hands") {
-        btn = '<button class="sbtn" data-op="unequip" data-k="' + sl.slot + '">снять</button>';
       }
+      btn = '<button class="sbtn" data-op="unequip" data-k="' + sl.slot + '">снять</button>';
       html += '<div class="stepper"><span style="color:var(--ok)">☑ ' + esc(sl.item) +
         (sl.sp ? ' (SP ' + sl.sp + ')' : '') + ammoInfo + '</span><span class="btns">' +
         btn + '</span></div>';
@@ -578,6 +585,15 @@ function applyLocal(op, key, slot, value) {
     return;
   }
   if (op === "unequip") {
+    if (key === "hands") {
+      for (i = 0; i < st.slots.length; i++)
+        if (st.slots[i].slot === "hands") {
+          st.slots[i].key = null; st.slots[i].item = null; st.slots[i].sp = 0;
+          st.slots[i].loaded = 0; st.slots[i].mag = 0;
+        }
+      st.equipped_weapon = null;
+      return;
+    }
     for (i = 0; i < st.slots.length; i++) {
       if (st.slots[i].slot === key && st.slots[i].key) {
         st.closet.push({key: st.slots[i].key, name: st.slots[i].item, sp: st.slots[i].sp, slot: key});
@@ -740,8 +756,9 @@ function renderShop() {
   var html = "";
   for (var i = 0; i < list.length; i++) {
     html += '<button class="buy" data-key="' + list[i].key + '">' + esc(list[i].name) +
+            (list[i].code ? ' <span style="color:var(--accent)">' + esc(list[i].code) + '</span>' : '') +
             ' <span class="p">· ' + list[i].price + ' eb</span>' +
-            '<span class="d">[' + esc(list[i].key) + '] ' + esc(list[i].desc) + '</span></button>';
+            '<span class="d">' + esc(list[i].desc) + '</span></button>';
   }
   if (!list.length) html = '<div class="empty">— пусто —</div>';
   byId("shop-list").innerHTML = html;
