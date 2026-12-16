@@ -676,7 +676,7 @@ var CR_EVENTS = [
      {t: "Отпустил и запомнил", skills: {внимательность: 2},
       out: "Ты отпустил его с паёком и лицом в памяти. Через месяц это лицо подвело его в другой истории — уже не с тобой.",
       bio: "вора отпустил, но лицо его не забыл никогда"}]},
-  {q: "Стрельба вдалеке стала фоновой музыкой твоего детства.",
+  {q: "Стрельба вдалеке стала фоновой музыкой твоего детства. {n}, {r}, научил тебя отличать свист от буханья.",
    opts: [
      {t: "Привык и выучил калибры по звуку", skills: {стрельба: 2},
       out: "Девятка свистит, сорок пятый бухает — ты различал их через два квартала, как старые песни.",
@@ -684,7 +684,7 @@ var CR_EVENTS = [
      {t: "Научился падать раньше, чем свистит", skills: {уклонение: 2},
       out: "Свист — и тело уже на земле раньше головы. Рефлекс, который потом спасал чаще, чем броня.",
       bio: "ты научился падать раньше, чем свистит пуля"}]},
-  {q: "Подработка при морге при соборе: трупы не пугают, а учат.",
+  {q: "Подработка при морге при соборе: {n}, {r}, брал тебя носить ведра — трупы не пугают, а учат.",
    opts: [
      {t: "Выучил анатомию на мёртвых", skills: {"первая-помощь": 3},
       out: "Три месяца ты мыл полы и запоминал, где у человека жизнь. Потом впервые перевязал живого — и руки не дрогнули.",
@@ -707,7 +707,7 @@ var CR_EVENTS = [
      {t: "Оставил себе", money: 300, skills: {скрытность: 1},
       out: "Удостоверение сжёг, деньги потратил медленно. Никто не пришёл — но ты с тех пор проверяй карманы дважды.",
       bio: "кошелёк уехал в твой карман вместе с чужим удостоверением"}]},
-  {q: "Первая пуля в твоей жизни прошла сантиметр от артерии.",
+  {q: "Первая пуля в твоей жизни прошла сантиметр от артерии.", req: ["улицы", "банда", "месть"],
    opts: [
      {t: "Забыл через неделю", skills: {рукопаш: 1}, stats: {воля: 2},
       out: "Через неделю ты уже бегал по той же улице. Страх — это расходник, а ты научился его экономить.",
@@ -723,7 +723,7 @@ var CR_EVENTS = [
      {t: "Продал запчасти и купил патронов", skills: {стрельба: 1}, money: 150,
       out: "Запчасти уехали, патроны приехали. Бабушка сказала, что ты променял будущее на свинец. Она была близка к правде.",
       bio: "приёмник уехал, патроны приехали"}]},
-  {q: "Читал запретные книги в подвале, пока соседям было не до тебя.",
+  {q: "Читал запретные книги в подвале, пока соседям было не до тебя. {n}, {r}, приносил их чёрными пакетами без обложек.",
    opts: [
      {t: "Читал всё подряд", skills: {интер: 2},
       out: "Истории, схемы, молитвы, манифесты — в подвале всё смешалось, и из этого месива сложился твой взгляд на мир.",
@@ -731,6 +731,59 @@ var CR_EVENTS = [
      {t: "Читал только то, что можно применить этой же ночью", skills: {"эл-безопас": 2},
       out: "К рассвету каждая глава была проверена на практике. Теория без ночного применения тебя не интересовала.",
       bio: "ты читал только то, что можно применить этой же ночью"}]}
+];
+var CR_ARCS = [
+  {meet: {q: "В драке у «Клыка» незнакомец закрыл тебе спину. Оказался {n} — {r}. Отдышавшись, он предложил: «Держись со мной — проживёшь дольше».",
+   opts: [
+     {t: "Держаться с ним", rel: {kind: "друг", status: "началось с драки у бара"}, skills: {рукопаш: 1},
+      out: "Вы выпили у него в квартире, поделили город на своих и чужих. Так у тебя появился первый человек за спиной."},
+     {t: "Держать дистанцию", skills: {скрытность: 1},
+      out: "Ты поблагодарил и растворился в темноте. {n} не обиделся — но и не запомнил тебя."}]},
+   check: {q: "В три ночи {n} стучит в твою дверь: кровь на рубашке, глаза бешеные. «Укрой. За мной идут».",
+   opts: [
+     {t: "Укрыть и не спрашивать", roll: 5,
+      ok: {relStatus: "проверен кровью",
+           out: "До утра ты держал нож у двери. Кровь оказалась чужой, {n} отлежался — и с тех пор он твой до гроба.",
+           skills: {скрытность: 1}},
+      fail: {relStatus: "обоих отметелили",
+           out: "Пришли за ним в шесть. Тебя отметелили за укрывательство — но {n} запомнил: ты не сдал. Теперь он должник навсегда.",
+           money: -100, stats: {воля: 1}}},
+     {t: "Сдать законникам", relStatus: "предал дружбу", skills: {убеждение: 2}, money: 200,
+      out: "Звонок занял полминуты. {n} забрали тихо. Деньги пахли им — и ты привык к этому запаху."}]}},
+  {meet: {q: "{n}, {r}, увидел, как ты целишься в жестяные банки на заборе, и хмыкнул: «Дай сюда. Покажу, как надо жить».",
+   opts: [
+     {t: "Стать учеником", rel: {kind: "наставник", status: "уроки начались"}, skills: {стрельба: 2},
+      out: "Каждое воскресенье — разбор, чистка, дыхание. {n} был суров, но справедлив."},
+     {t: "Отказаться: «сам разберусь»", skills: {уклонение: 1},
+      out: "Ты ушёл. {n} крикнул вслед: «Упрямых хоронят первыми!» — и оказался прав. Но не в твой счёт."}]},
+   check: {q: "{n} просит провернуть дело, которое переступает черту: «Раньше мы работали по понятиям. Сейчас — иначе».",
+   opts: [
+     {t: "Сделать, как просит наставник", roll: 4,
+      ok: {relStatus: "уважает как партнёра",
+           out: "Дело прошло гладко. {n} впервые назвал тебя партнёром, а не учеником — и это стоило дороже денег.",
+           money: 250, skills: {стрельба: 1}},
+      fail: {relStatus: "разочарован",
+           out: "Ты спалился. {n} вытаскивал тебя, молча, зубами. С тех пор он смотрит сквозь тебя.",
+           money: -150}},
+     {t: "Отказаться: черта есть черта", relStatus: "уважает твою черту", skills: {внимательность: 1}, stats: {воля: 1},
+      out: "{n} долго молчал, потом кивнул: «Стало быть, у тебя есть своя черта. Хорошо. Настоящий — тот, у кого она есть»."}]}},
+  {meet: {q: "{n} приходит только в темноте. Бледная, тихая, с голосом, от которого мурашки. В первую же ночь сказала: «Не спрашивай, кто я».",
+   opts: [
+     {t: "Впустить и не спрашивать", rel: {kind: "любовь", status: "тайная связь"}, skills: {скрытность: 1},
+      out: "Ты не спрашивал. Ночи стоили того, чтобы не задавать вопросов."},
+     {t: "Не открывать дверь", stats: {воля: 1},
+      out: "Ты не открыл. Шаги за дверью стихли через неделю. Иногда ты всё ещё о них вспоминаешь."}]},
+   check: {q: "{n} пришла при свете — впервые за все годы. «Уходи со мной из города. Сегодня. Или не приходи больше ни при каком свете».",
+   opts: [
+     {t: "Уйти с ней", roll: 4,
+      ok: {relStatus: "ушли вместе — и вернулись",
+           out: "Ночная электричка, три дня в чужом городе, где никто не ищет. Потом возвращение — но теперь у вас есть «тот город».",
+           money: -200},
+      fail: {relStatus: "она исчезла",
+           out: "На вокзале тебя ждали. {n} исчезла, пока ты разбирался с преследователями. Больше её никто не видел.",
+           money: -200}},
+     {t: "Не уйти: здесь твоя жизнь", relStatus: "ушла навсегда",
+      out: "Ты сказал: «Мне здесь надо». {n} кивнула без обиды, поцеловала в лоб холодными губами и вышла в полдень. Больше её не видели."}]}}
 ];
 var CR_PATH = {q: "Годы идут, и дорога под ногами требует ответа: по какой дороге ты пойдёшь в этом городе?", opts: [
   {t: "Дорога мести — у этого мира будет счёт к оплате", flag: "месть", skills: {запугивание: 2}, bio: "с этого дня ты идёшь дорогой мести"},
@@ -813,10 +866,13 @@ function crHeader() {
 function crRoll() {
   return 1 + Math.floor(Math.random() * 10);
 }
-function crBuildEvents(age, dist, path) {
+function crBuildEvents(age, dist, path, flags) {
   var years = [];
   for (var y = 15; y <= Math.max(16, age); y++) years.push(y);
-  var pool = CR_EVENTS.slice();
+  var slots = years.map(function(y) { return {age: y}; });
+  var pool = CR_EVENTS.filter(function(e) {
+    return !(e.req && (!flags || !e.req.some(function(r) { return flags.indexOf(r) !== -1; })));
+  });
   for (var i = pool.length - 1; i > 0; i--) {
     var j = Math.floor(Math.random() * (i + 1));
     var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
@@ -826,21 +882,65 @@ function crBuildEvents(age, dist, path) {
     if (ap !== 0) return ap;
     return (a.dist === dist ? 0 : 1) - (b.dist === dist ? 0 : 1);
   });
+  // арки: встреча на слот 1, проверка через 2 слота; вторая арка — слоты 4 и 6
+  var arcs = CR_ARCS.slice();
+  for (var ai = arcs.length - 1; ai > 0; ai--) {
+    var aj = Math.floor(Math.random() * (ai + 1));
+    var at = arcs[ai]; arcs[ai] = arcs[aj]; arcs[aj] = at;
+  }
+  var arcPlan = (slots.length >= 4) ? [arcs[0]] : [];
+  if (slots.length >= 7) arcPlan.push(arcs[1]);
+  var meetSlots = [1, 4];
+  var checkSlots = [3, 6];
+  for (var a = 0; a < arcPlan.length; a++) {
+    var arc = arcPlan[a];
+    var ms = meetSlots[a], cs = checkSlots[a];
+    if (cs >= slots.length) continue;
+    var npc = CR_NPC[Math.floor(Math.random() * CR_NPC.length)];
+    var meet = JSON.parse(JSON.stringify(arc.meet));
+    meet.q = meet.q.split("{r}").join(npc.r).split("{n}").join(npc.n);
+    meet.age = slots[ms].age;
+    meet.n1 = npc.n;
+    meet.n1r = npc.r;
+    meet.relKind = meet.opts[0].rel ? meet.opts[0].rel.kind : "знакомый";
+    meet.relKind = meet.relKind || "знакомый";
+    slots[ms] = meet;
+    var check = JSON.parse(JSON.stringify(arc.check));
+    check.q = check.q.split("{r}").join(npc.r).split("{n}").join(npc.n);
+    check.age = slots[cs].age;
+    check.n1 = npc.n;
+    check.n1r = npc.r;
+    check.relKind = meet.relKind;
+    check.autoRel = true;
+    slots[cs] = check;
+  }
   var out = [];
-  for (var k = 0; k < years.length && k < pool.length; k++) {
-    var ev = JSON.parse(JSON.stringify(pool[k]));
-    var p1 = CR_NPC[Math.floor(Math.random() * CR_NPC.length)];
-    var p2 = CR_NPC[Math.floor(Math.random() * CR_NPC.length)];
-    ev.q = ev.q.split("{n2}").join(p2.n).split("{r}").join(p1.r).split("{n}").join(p1.n);
-    if (ev.ok && ev.ok.out) ev.ok.out = ev.ok.out.split("{n}").join(p1.n);
-    if (ev.fail && ev.fail.out) ev.fail.out = ev.fail.out.split("{n}").join(p1.n);
-    ev.n1 = p1.n;
-    ev.n1r = p1.r;
-    ev.relKind = ev.relKind || (ev.q.indexOf("учил") !== -1 ? "наставник" :
-                 (ev.q.indexOf("при свете") !== -1 ? "любовь" :
-                 (ev.q.indexOf("{n}") !== -1 || ev.q.indexOf(p1.n) !== -1 ? "знакомый" : "")));
-    ev.age = years[k];
-    out.push(ev);
+  var pi = 0;
+  for (var s = 0; s < slots.length; s++) {
+    var sl = slots[s];
+    if (!sl.q) {
+      if (pi >= pool.length) continue;
+      var ev = JSON.parse(JSON.stringify(pool[pi]));
+      pi++;
+      var pn = CR_NPC[Math.floor(Math.random() * CR_NPC.length)];
+      ev.q = ev.q.split("{r}").join(pn.r).split("{n}").join(pn.n);
+      if (ev.ok && ev.ok.out) ev.ok.out = ev.ok.out.split("{n}").join(pn.n);
+      if (ev.fail && ev.fail.out) ev.fail.out = ev.fail.out.split("{n}").join(pn.n);
+      ev.n1 = pn.n;
+      ev.n1r = pn.r;
+      ev.relKind = ev.relKind || (ev.q.indexOf("учил") !== -1 ? "наставник" :
+                   (ev.q.indexOf("при свете") !== -1 ? "любовь" :
+                   (ev.q.indexOf(pn.n) !== -1 ? "знакомый" : "")));
+      sl.q = ev.q;
+      sl.opts = ev.opts;
+      sl.roll = ev.roll;
+      sl.ok = ev.ok;
+      sl.fail = ev.fail;
+      sl.n1 = ev.n1;
+      sl.n1r = ev.n1r;
+      sl.relKind = ev.relKind;
+    }
+    out.push(sl);
   }
   return out;
 }
@@ -1042,14 +1142,14 @@ function renderCreator() {
           crPathKey = o.flag || "";
           var ageVal = parseInt(byId("cr-age").value || "22", 10);
           if (isNaN(ageVal)) ageVal = 22;
-          var evs = crBuildEvents(ageVal, crDistrictDist, crPathKey);
+          var evs = crBuildEvents(ageVal, crDistrictDist, crPathKey, crFlags);
           if (evs.length > 2) evs.splice(2, 0, crPathCopy());
           if (evs.length > 5) evs.splice(5, 0, crPathCopy());
           crScenario = crScenario.concat(evs, [JSON.parse(JSON.stringify(CR_GUN))]);
         }
         crApplyOpt(o);
-        if (st.n1 && st.relKind) {
-          crRelPush({name: st.n1, role: st.n1r, kind: st.relKind, status: o.relStatus || "проверен"});
+        if (st.n1 && st.relKind && (st.autoRel || o.rel)) {
+          crRelPush({name: st.n1, role: st.n1r, kind: st.relKind, status: o.relStatus || (o.rel ? o.rel.status : "проверен")});
         }
         b.style.borderColor = "var(--ok)";
         b.style.color = "var(--ok)";
