@@ -525,11 +525,60 @@ var CR_NAMES = ["Эш", "Вик", "Никс", "Кроу", "Джакс", "Мир�
 var CR_SURNAMES = ["О’Кейни", "Морт", "Картер", "Сингх", "Волков", "Бишоп", "Линч", "Ривз", "Коул", "Старков"];
 var CR_NPC = ["Мик О’Брайен", "Салли «Костоправ»", "Тони ДваНожа", "Вера «Гадюка»", "Стен Полумёртвый",
   "Эдди Фунт", "Рози Пуговка", "Док Лоу", "Кэм БезСледный", "Марго Хрип", "Дэнни Копчёный", "Лилит Фэй"];
-var CR_DISTRICT = {age: 14, q: "Где ты вырос?", opts: [
-  {t: "Ист-Энд, трущобы", dist: "east", skills: {скрытность: 2}, money: 100, bio: "вырос в трущобах Ист-Энда, где учат выживать"},
-  {t: "Сити, корп-кварталы", dist: "city", skills: {"эл-безопас": 2}, stats: {удача: 1}, bio: "воспитан в стеклянных башнях Сити, среди денег и камер"},
-  {t: "Доклендс, портовые дворы", dist: "docs", skills: {рукопаш: 2}, stats: {кул: 1}, bio: "портовые дворы Доклендса закалили тело и характер"},
-  {t: "Окраины, за кольцом", dist: "outsk", skills: {стрельба: 2}, money: 150, bio: "вырос за кольцом, где детей учат целиться"}]};
+var CR_DISTRICTS = [
+  {t: "Ист-Энд, трущобы", dist: "east", skills: {скрытность: 2}, money: 100, bio: "родился в трущобах Ист-Энда, где учат выживать"},
+  {t: "Сити, корп-кварталы", dist: "city", skills: {"эл-безопас": 2}, stats: {удача: 1}, bio: "родился в стеклянных башнях Сити, среди денег и камер"},
+  {t: "Доклендс, портовые дворы", dist: "docs", skills: {рукопаш: 2}, stats: {кул: 1}, bio: "родился на портовых дворах Доклендса"},
+  {t: "Окраины, за кольцом", dist: "outsk", skills: {стрельба: 2}, money: 150, bio: "родился за кольцом, где детей учат целиться"}];
+var CR_FAMILY = [
+  {q: "Семья: мать шьёт на весь квартал, отец пропивает заработанное, но хлеб в доме есть всегда.",
+   opts: [
+     {t: "Ты был любимым ребёнком", skills: {убеждение: 1}, stats: {эмп: 1}, money: 80,
+      out: "Мать шила тебе лучшую куртку в квартале, и соседи завидовали. Это тепло ты носишь до сих пор.",
+      bio: "в маленьком доме тебя любили, и это дало опору"},
+     {t: "Ты рано научился врать отцу", skills: {скрытность: 2},
+      out: "«Где был?» — «В библиотеке». Отец верил, потому что хотел верить. Навык, который кормит до сих пор.",
+      bio: "ты рано научился врать отцу — навык, который кормит до сих пор"}]},
+  {q: "Ты сирота при церкви святого Мунго: братья по несчастью, скудная похлёбка и строгие настоятели.",
+   opts: [
+     {t: "Нашёл семью среди сирот", skills: {рукопаш: 1}, stats: {воля: 1},
+      out: "Драки за место у огня переросли в дружбу на всю жизнь. Кровь — не единственное, что делает семьёй.",
+      bio: "церковный приют дал тебе семью из таких же брошенных"},
+     {t: "Жил в своей голове", skills: {образование: 2},
+      out: "Пока остальные дрались, ты читал. Настоятель запрещал, но библиотека была больше храма — в твоих глазах.",
+      bio: "в приюте ты жил книгами и планами на будущее"}]},
+  {q: "Корпоративная ячейка: отец — аналитик среднего звена, мать — рекламный психолог. Стерильно, сытно, бездушно.",
+   opts: [
+     {t: "Играл идеального сына", skills: {маркетинг: 2}, money: 300,
+      out: "Оценки, улыбки, правильные слова на семейных ужинах. Ты играл так хорошо, что почти поверил сам.",
+      bio: "ты был идеальным сыном корпоративной семьи — по документам"},
+     {t: "Сбегал на настоящие улицы", skills: {рукопаш: 2},
+      out: "Через пожарную лестницу — на улицу, где пахнет жизнью, а не кондиционерами. Там ты был живым.",
+      bio: "ты сбегал со стерильных квартир на настоящие улицы"}]},
+  {q: "Бабушка-ведунья из Ист-Энда: травы, заговоры и старое правило — «серебро всегда носи с собой».",
+   opts: [
+     {t: "Выучил её травы", skills: {"первая-помощь": 2},
+      out: "Подорожник от крови, полынь от сна, серебро от худшего. Ты выучил травы раньше алфавита.",
+      bio: "бабушкины травы и заговоры — твоя первая аптека"},
+     {t: "Верил её историям о ночи", skills: {внимательность: 2},
+      out: "Бабушка рассказывала, что ходит в ночи. Соседи смеялись. Ты не смеялся — ты запомнил.",
+      bio: "бабушкины истории о ночи оказались не сказками"}]},
+  {q: "Приёмные родители-номады: фура вместо дома, дороги вместо двора.",
+   opts: [
+     {t: "Дорога стала домом", skills: {вождение: 2},
+      out: "Каждый город — на три дня, каждый двор — чужой. Зато трасса была твоей от первой до последней мили.",
+      bio: "фура стала домом, а дороги — двором"},
+     {t: "Ненавидел колёса", skills: {тех: 1},
+      out: "Ты ненавидел колёса — пока не понял, как они кормят, и не разобрал двигатель до последнего винтика.",
+      bio: "ты ненавидел колёса — пока не понял, как они кормят"}]},
+  {q: "Улица воспитала тебя сама: подвалы, банды мальчишек и честные драки за территорию.",
+   opts: [
+     {t: "Стал заводилой", skills: {рукопаш: 2}, stats: {кул: 1},
+      out: "Кто бьёт первым, тот и прав — так говорил двор, и ты стал первым.",
+      bio: "улица сделала тебя заводилой"},
+     {t: "Оставался в тени", skills: {скрытность: 2},
+      out: "Заводил гибли первыми. Ты оставался в тени, смотрел и учился — на их ошибках.",
+      bio: "улица научила тебя быть незаметным"}]}];
 var CR_GUN = {q: "Выбери первый ствол", opts: [
   {t: "Нож-Стилет", weapons: ["стилет"], bio: "начинал с лезвия в кармане"},
   {t: "M1911", weapons: ["m1911"], bio: "первым стволом был дедовский M1911"},
@@ -551,7 +600,7 @@ var CR_EVENTS = [
      {t: "Смотреть с крыши и запоминать", skills: {внимательность: 2},
       out: "Ты не полез, не сдал — смотрел. И запомнил, как ошибаются любители: где шумят, где бросают стеклотару, где паникует жадность.",
       bio: "ты смотрел на дело с крыши и запомнил, как ошибаются любители"}]},
-  {dist: "city", q: "Ты нашёл брешь в корпоративном брандмауэре. {n}, {r}, пока ничего не заметил.",
+  {dist: "city", pathReq: "знания", q: "Ты нашёл брешь в корпоративном брандмауэре. {n}, {r}, пока ничего не заметил.",
    opts: [
      {t: "Продать брешь перекупщику", skills: {кибертех: 2}, money: 300,
       out: "Встреча была короткой: конверт, рукопожатие, никаких имён. Брешь закрыли через неделю — но твои деньги уже работали.",
@@ -562,7 +611,7 @@ var CR_EVENTS = [
      {t: "Отнести сведения законникам", req: "закон", skills: {убеждение: 2}, money: 350,
       out: "Законники приняли данные, кивнули и заплатили без торга. Теперь у тебя есть адрес, куда носить подобное.",
       bio: "законники стали твоим первым постоянным клиентом"}]},
-  {dist: "east", q: "Местная банда предлагает: «работай на нас, или твои окна больше не стеклянные».",
+  {dist: "east", pathReq: "месть", q: "Местная банда предлагает: «работай на нас, или твои окна больше не стеклянные».",
    opts: [
      {t: "Согласился", flag: "банда", skills: {запугивание: 2}, money: 200,
       out: "Первое задание — постоять рядом со страшным дядей и смотреть на людей. Странно, как быстро это входит в привычку.",
@@ -589,7 +638,7 @@ var CR_EVENTS = [
      {t: "Научился стрелять с обочины по бутылкам", skills: {стрельба: 2},
       out: "Стоп, рама, бутылка на столбе. {n} показал, как держать дыхание, — и ты не промахнулся ни разу за лето.",
       bio: "с обочины, на движущуюся цель — {n} показал, как"}]},
-  {roll: 5, q: "Пакет через квартал за хорошие деньги. {n} сказал: «не открывай».",
+  {roll: 5, pathReq: "деньги", q: "Пакет через квартал за хорошие деньги. {n} сказал: «не открывай».",
    ok: {t: "довёз, не открыв",
         out: "Ты не открыл. Адрес оказался моргом, а получатель — человеком в перчатках. Деньги отдали молча, и это был самый спокойный гонорар в твоей жизни.",
         skills: {скрытность: 1}, money: 250, bio: "пакет довезён, не открыт — и ты гордился этим"},
@@ -688,6 +737,13 @@ var CR_PATH = {q: "Годы идут, и дорога под ногами тре
   {t: "Дорога денег — в этом мире всё имеет цену", flag: "деньги", skills: {маркетинг: 2}, money: 200, bio: "ты выбрал дорогу денег — и цену знаешь на всё"},
   {t: "Дорога власти — людей ведут слова, а не стволы", flag: "власть", skills: {убеждение: 2}, bio: "дорога власти началась с первого обещания"},
   {t: "Дорога знаний — знание открывает двери, которые не открывает ствол", flag: "знания", skills: {"эл-безопас": 1}, stats: {интер: 1}, bio: "ты пошёл дорогой знаний"}]};
+var CR_PATH_ORDER = {
+  "месть": {skills: ["запугивание", "рукопаш", "стрельба", "уклонение", "бо-искусства"], stats: ["скор", "кул", "воля"]},
+  "деньги": {skills: ["маркетинг", "скрытность", "убеждение", "вождение", "оружей-тех"], stats: ["интер", "удача", "тех"]},
+  "власть": {skills: ["убеждение", "маркетинг", "чел-восприятие", "импровизация", "образование"], stats: ["кул", "интер", "эмп"]},
+  "знания": {skills: ["эл-безопас", "кибертех", "образование", "первая-помощь", "тех"], stats: ["интер", "тех", "воля"]},
+  "def": {skills: ["уклонение", "рукопаш", "стрельба", "скрытность", "внимательность"], stats: ["воля", "скор", "удача"]}
+};
 var crMode = null;
 var crTpl = "";
 var crStep = 0;
@@ -697,6 +753,9 @@ var crWeapons = [];
 var crBio = [];
 var crHistory = [];
 var crFlags = [];
+var crRel = [];
+var crPathKey = "";
+var crDistrictDist = "";
 var crMoney = 0;
 var crRerollLeft = 1;
 var crLocked = false;
@@ -716,10 +775,14 @@ function crSetMode(m) {
   crBio = [];
   crHistory = [];
   crFlags = [];
+  crRel = [];
+  crPathKey = "";
+  crDistrictDist = "";
   crMoney = 0;
   crRerollLeft = 1;
   crLocked = false;
-  crScenario = (m === "quest") ? [JSON.parse(JSON.stringify(CR_DISTRICT))] : [];
+  crScenario = (m === "quest") ? [JSON.parse(JSON.stringify(CR_DISTRICTS[0]))] : [];
+  crScenario = [];
   renderCreator();
 }
 function crBackToPick() {
@@ -731,6 +794,9 @@ function crBackToPick() {
   crBio = [];
   crHistory = [];
   crFlags = [];
+  crRel = [];
+  crPathKey = "";
+  crDistrictDist = "";
   crMoney = 0;
   crRerollLeft = 1;
   crLocked = false;
@@ -747,7 +813,7 @@ function crHeader() {
 function crRoll() {
   return 1 + Math.floor(Math.random() * 10);
 }
-function crBuildEvents(age, dist) {
+function crBuildEvents(age, dist, path) {
   var years = [];
   for (var y = 15; y <= Math.max(16, age); y++) years.push(y);
   var pool = CR_EVENTS.slice();
@@ -756,6 +822,8 @@ function crBuildEvents(age, dist) {
     var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
   }
   pool.sort(function(a, b) {
+    var ap = (a.pathReq === path ? 0 : 1) - (b.pathReq === path ? 0 : 1);
+    if (ap !== 0) return ap;
     return (a.dist === dist ? 0 : 1) - (b.dist === dist ? 0 : 1);
   });
   var out = [];
@@ -766,6 +834,11 @@ function crBuildEvents(age, dist) {
     ev.q = ev.q.split("{n2}").join(p2.n).split("{r}").join(p1.r).split("{n}").join(p1.n);
     if (ev.ok && ev.ok.out) ev.ok.out = ev.ok.out.split("{n}").join(p1.n);
     if (ev.fail && ev.fail.out) ev.fail.out = ev.fail.out.split("{n}").join(p1.n);
+    ev.n1 = p1.n;
+    ev.n1r = p1.r;
+    ev.relKind = ev.relKind || (ev.q.indexOf("учил") !== -1 ? "наставник" :
+                 (ev.q.indexOf("при свете") !== -1 ? "любовь" :
+                 (ev.q.indexOf("{n}") !== -1 || ev.q.indexOf(p1.n) !== -1 ? "знакомый" : "")));
     ev.age = years[k];
     out.push(ev);
   }
@@ -783,6 +856,14 @@ function crApplyOpt(o) {
   if (o.weapons) for (k in o.weapons) crWeapons.push(o.weapons[k]);
   if (o.money) crMoney += o.money;
   if (o.bio) crBio.push("В " + (crStep < crScenario.length && crScenario[crStep].age ? crScenario[crStep].age + " лет" : "дальше") + " — " + o.bio + ".");
+}
+function crRelPush(rec) {
+  var last = crRel.length ? crRel[crRel.length - 1] : null;
+  if (last && last.name === rec.name && last.kind === rec.kind) {
+    crRel[crRel.length - 1] = rec;
+    return;
+  }
+  crRel.push(rec);
 }
 function crBonusText(o) {
   var parts = [];
@@ -854,16 +935,64 @@ function renderCreator() {
     return;
   }
   /* quest */
+  if (!crScenario.length) {
+    var dOpt = CR_DISTRICTS[Math.floor(Math.random() * CR_DISTRICTS.length)];
+    var fIdx = Math.floor(Math.random() * CR_FAMILY.length);
+    var famStep = JSON.parse(JSON.stringify(CR_FAMILY[fIdx]));
+    famStep.age = 8;
+    famStep.auto = true;
+    famStep.isFamily = true;
+    crScenario = [
+      {auto: true, isDistrict: true, age: 0,
+       q: "Район выбрала судьба, а не ты: " + dOpt.t + ".",
+       opts: [Object.assign(JSON.parse(JSON.stringify(dOpt)), {out: "Дом — это первая карта, которую тебе раздали. Остальные придут позже."})]},
+      famStep,
+      JSON.parse(JSON.stringify(CR_PATH))
+    ];
+  }
   if (crStep >= crScenario.length) {
     personal.style.display = "";
     apply.style.display = "";
+    // автодобор очков: к концу теста бюджет распределён полностью
+    var spentSk = 0, kk;
+    for (kk in crSkills) spentSk += crSkills[kk];
+    var remSk = 30 - spentSk;
+    var ord = CR_PATH_ORDER[crPathKey] || CR_PATH_ORDER.def;
+    var guard = 0;
+    while (remSk > 0 && guard < 300) {
+      guard++;
+      for (var oi = 0; oi < ord.skills.length && remSk > 0; oi++) {
+        var skk = ord.skills[oi];
+        if ((crSkills[skk] || 0) < 8) { crSkills[skk] = (crSkills[skk] || 0) + 1; remSk--; }
+      }
+    }
+    var spentSt = 0;
+    for (kk in crStatsDelta) spentSt += crStatsDelta[kk];
+    var remSt = 49 - 28 - spentSt;
+    guard = 0;
+    while (remSt > 0 && guard < 300) {
+      guard++;
+      for (var si = 0; si < ord.stats.length && remSt > 0; si++) {
+        var stk = ord.stats[si];
+        if ((crStatsDelta[stk] || 0) < 4) { crStatsDelta[stk] = (crStatsDelta[stk] || 0) + 1; remSt--; }
+      }
+    }
+    var relIcons = {"друг": "🤝", "наставник": "🎓", "враг": "⚔", "любовь": "❤", "знакомый": "👤"};
+    var relHtml = "";
+    for (var ri = 0; ri < crRel.length; ri++) {
+      var rr = crRel[ri];
+      relHtml += '<div class="item"><span>' + (relIcons[rr.kind] || "👤") + " " + esc(rr.name) +
+                 (rr.role ? ' <span style="color:var(--muted-foreground,#8b93a7);font-size:11px">' + esc(rr.role) + '</span>' : "") +
+                 '</span><span class="n">' + esc(rr.kind) + (rr.status ? " · " + esc(rr.status) : "") + '</span></div>';
+    }
     body.innerHTML = head + '<div class="section">История готова</div>' +
       '<div class="sd">' + esc(crBio.join(" ")) + '</div>' +
+      '<div class="sd">Твоя дорога: <b>' + esc(crPathKey || "не выбрана") + '</b></div>' +
       '<div class="sd">Навыки: ' + esc(Object.keys(crSkills).map(function(k){return k + " +" + crSkills[k];}).join(", ") || "—") + '</div>' +
-      (crFlags.length ? '<div class="sd">Твоя дорога: ' + esc(crFlags.join(", ")) + '</div>' : "") +
       (Object.keys(crStatsDelta).length ? '<div class="sd">Статы: ' + esc(Object.keys(crStatsDelta).map(function(k){return k + " " + (crStatsDelta[k] > 0 ? "+" : "") + crStatsDelta[k];}).join(", ")) + '</div>' : "") +
       '<div class="sd">Ствол: ' + esc(crWeapons.join(", ")) + ' · Кошелёк: ' + (1000 + crMoney) + ' £</div>' +
       '<div class="sd">Дополнительно: кевларовая футболка, 2 аптечки.</div>' +
+      (relHtml ? '<div class="section">Твои люди</div>' + relHtml : "") +
       '<div class="sd">Осталось проверить имя и возраст выше — и жми «Готово».</div>';
     bindCrBack();
     return;
@@ -876,6 +1005,11 @@ function renderCreator() {
   if (st.roll) {
     h += '<button class="buy cr-roll">🎲 Бросить</button>' +
          '<div id="cr-roll-result"></div><div id="cr-next"></div>';
+  } else if (st.auto) {
+    h += '<div class="sd" style="border-left:2px solid var(--accent);padding-left:8px;color:var(--fg)">' +
+         esc(st.opts[0].out || "") + '</div>' +
+         (crBonusText(st.opts[0]) ? '<div class="sd">(' + esc(crBonusText(st.opts[0])) + ')</div>' : "") +
+         '<div id="cr-next"><button class="buy cr-next-btn" style="border-color:var(--accent);color:var(--accent)">→</button></div>';
   } else {
     h += '<div id="cr-opt-list">';
     for (var i = 0; i < st.opts.length; i++) {
@@ -886,6 +1020,17 @@ function renderCreator() {
     h += '</div><div id="cr-next"></div>';
   }
   body.innerHTML = h;
+  if (st.auto) {
+    var nb0 = document.querySelector(".cr-next-btn");
+    if (nb0) nb0.onclick = function() {
+      crApplyOpt(st.opts[0]);
+      if (st.isDistrict) crDistrictDist = st.opts[0].dist || "";
+      crStep++;
+      renderCreator();
+    };
+    bindCrBack();
+    return;
+  }
   var opts = document.querySelectorAll(".cr-opt");
   for (var j = 0; j < opts.length; j++) {
     (function(b) {
@@ -893,15 +1038,19 @@ function renderCreator() {
         if (crLocked) return;
         crLocked = true;
         var o = st.opts[parseInt(b.getAttribute("data-i"), 10)];
-        if (crStep === 0) {
+        if (st.path) {
+          crPathKey = o.flag || "";
           var ageVal = parseInt(byId("cr-age").value || "22", 10);
           if (isNaN(ageVal)) ageVal = 22;
-          var evs = crBuildEvents(ageVal, o.dist);
+          var evs = crBuildEvents(ageVal, crDistrictDist, crPathKey);
           if (evs.length > 2) evs.splice(2, 0, crPathCopy());
           if (evs.length > 5) evs.splice(5, 0, crPathCopy());
           crScenario = crScenario.concat(evs, [JSON.parse(JSON.stringify(CR_GUN))]);
         }
         crApplyOpt(o);
+        if (st.n1 && st.relKind) {
+          crRelPush({name: st.n1, role: st.n1r, kind: st.relKind, status: o.relStatus || "проверен"});
+        }
         b.style.borderColor = "var(--ok)";
         b.style.color = "var(--ok)";
         var others = document.querySelectorAll(".cr-opt");
@@ -922,6 +1071,10 @@ function renderCreator() {
       var good = v >= st.roll;
       var res = good ? st.ok : st.fail;
       crApplyOpt(res);
+      if (st.n1 && st.relKind) {
+        crRelPush({name: st.n1, role: st.n1r, kind: st.relKind,
+                    status: res.relStatus || (good ? "проверен" : "конфликт")});
+      }
       byId("cr-roll-result").innerHTML = '<div class="sd" style="color:' + (good ? "var(--ok)" : "var(--accent)") +
         '">🎲 <b>' + v + '</b> — ' + esc(res.t) + '.</div>' +
         (res.out ? '<div class="sd" style="border-left:2px solid ' + (good ? "var(--ok)" : "var(--accent)") +
@@ -942,6 +1095,10 @@ function renderCreator() {
           var good2 = v2 >= st.roll;
           var res2 = good2 ? st.ok : st.fail;
           crApplyOpt(res2);
+          if (st.n1 && st.relKind) {
+            crRelPush({name: st.n1, role: st.n1r, kind: st.relKind,
+                        status: res2.relStatus || (good2 ? "проверен" : "конфликт")});
+          }
           byId("cr-roll-result").innerHTML = '<div class="sd" style="color:' + (good2 ? "var(--ok)" : "var(--accent)") +
             '">🎲 <b>' + v2 + '</b> — ' + esc(res2.t) + '.</div>' +
             (res2.out ? '<div class="sd" style="border-left:2px solid ' + (good2 ? "var(--ok)" : "var(--accent)") +
@@ -995,7 +1152,8 @@ byId("cr-apply").onclick = function() {
       function(d) {
         if (d && d.ok) {
           crStep = 0; crSkills = {}; crStatsDelta = {}; crWeapons = []; crBio = []; crMoney = 0;
-          crHistory = []; crFlags = []; crRerollLeft = 1; crLocked = false; crTpl = "";
+          crHistory = []; crFlags = []; crRel = []; crPathKey = ""; crDistrictDist = "";
+          crRerollLeft = 1; crLocked = false; crTpl = "";
           showMain("roster");
           openChar("__me__");
         }
