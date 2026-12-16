@@ -106,9 +106,10 @@
 
   <div class="tabs">
     <div class="tab on" data-t="sheet">👤 Перс</div>
-    <div class="tab" data-t="health">❤️ Здор</div>
-    <div class="tab" data-t="inv">🎒 Инв</div>
-    <div class="tab" data-t="shop">🏪 Маг</div>
+    <div class="tab" data-t="health">❤️</div>
+    <div class="tab" data-t="inv">🎒</div>
+    <div class="tab" data-t="shop">🏪</div>
+    <div class="tab" data-t="roster">👥</div>
   </div>
 
   <!-- ПЕРСОНАЖ -->
@@ -164,6 +165,14 @@
     <div class="card">
       <div class="section">Все предметы персонажа</div>
       <div id="i-list"></div>
+    </div>
+  </div>
+
+  <!-- ЛЮДИ (анкеты чата) -->
+  <div id="view-roster" style="display:none">
+    <div class="card">
+      <div class="section" id="r-title">Анкеты чата</div>
+      <div id="r-list"></div>
     </div>
   </div>
 
@@ -581,19 +590,61 @@ function edit(op, key, value, slot) {
   }
 
   /* optimistic: мгновенно двигаем локальную модель (без ожидания туннеля) */
-  applyLocal(op, key, slot, value);
-  if (op !== "profile") renderSheet(lastState);
+  if (!targetName) {
+    applyLocal(op, key, slot, value);
+    renderSheet(lastState);
+  }
   api("/api/edit", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({initData: ID, op: op, key: key, value: Number(value), slot: slot || ""})
+    body: JSON.stringify({initData: ID, op: op, key: key, value: Number(value), slot: slot || "", target: targetName || ""})
   }, function(r) {
     if (r.ok) {
       renderSheet(r.state);
       if (r.message) toast(r.message);
     } else {
       toast("⚠️ " + (r.error || "не вышло"));
-      refresh();
+      if (targetName) loadTarget(targetName); else refresh();
+    }
+  });
+}
+
+var targetName = null;   // чей лист открыт (null = свой)
+var isAdminFlag = false;
+
+function renderRoster(people, admin) {
+  isAdminFlag = !!admin;
+  byId("r-title").textContent = "Анкеты чата" + (admin ? " · 🛡 админ: тап = правка" : " · тап = просмотр");
+  var html = "";
+  for (var i = 0; i < people.length; i++) {
+    var p = people[i];
+    html += '<button class="buy" data-n="' + esc(p.name) + '">' +
+            (p.you ? '👤 ' : (p.npc ? '👾 ' : '🎭 ')) + esc(p.name) +
+            ' <span class="p">· ❤ ' + p.hp + '/' + p.max_hp + ' · 🛡 ' + p.sp +
+            ' · 💰 ' + p.money + '</span></button>';
+  }
+  if (!people.length) html = '<div class="empty">— пока никого —</div>';
+  byId("r-list").innerHTML = html;
+  var btns = document.querySelectorAll("#r-list .buy");
+  for (var j = 0; j < btns.length; j++) {
+    (function(btn) {
+      btn.onclick = function() {
+        targetName = btn.getAttribute("data-n");
+        loadTarget(targetName);
+      };
+    })(btns[j]);
+  }
+}
+
+function loadTarget(name) {
+  api("/api/state?initData=" + encodeURIComponent(ID) + "&target=" + encodeURIComponent(name),
+      null, function(st) {
+    if (st && st.ok) {
+      renderSheet(st);
+      show("sheet");
+      toast("📄 " + name + (st.readonly ? " (просмотр)" : " (🛡 правка)"));
+    } else {
+      toast("⚠️ " + ((st && st.error) || "не вышло"));
     }
   });
 }
@@ -602,6 +653,13 @@ function refresh() {
   api("/api/state?initData=" + encodeURIComponent(ID), null, function(st) {
     if (st && st.ok) renderSheet(st);
     else toast("⚠️ " + ((st && st.error) || "API недоступен"));
+  });
+}
+
+function loadRoster() {
+  api("/api/roster?initData=" + encodeURIComponent(ID), null, function(r) {
+    if (r && r.ok) renderRoster(r.people, r.admin);
+    else toast("⚠️ " + ((r && r.error) || "roster недоступен"));
   });
 }
 
@@ -660,7 +718,14 @@ function buy(key) {
 var mainTabs = document.querySelectorAll(".tab[data-t]");
 for (var mt = 0; mt < mainTabs.length; mt++) {
   (function(tab) {
-    tab.onclick = function() { show(tab.getAttribute("data-t")); };
+    tab.onclick = function() {
+      show(tab.getAttribute("data-t"));
+      if (tab.getAttribute("data-t") === "roster") loadRoster();
+      if (tab.getAttribute("data-t") === "sheet" && targetName) {
+        targetName = null;  // вернулись к своему персу
+        refresh();
+      }
+    };
   })(mainTabs[mt]);
 }
 
