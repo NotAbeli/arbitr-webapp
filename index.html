@@ -106,12 +106,91 @@
        background:#151d33;border:1px solid var(--line);border-radius:9px;padding:8px 12px;
        font-size:13px;color:var(--fg);"></div>
 
-  <div class="tabs">
-    <div class="tab on" data-t="sheet">👤 Перс</div>
-    <div class="tab" data-t="health">❤️</div>
-    <div class="tab" data-t="inv">🎒</div>
-    <div class="tab" data-t="shop">🏪</div>
-    <div class="tab" data-t="roster">👥</div>
+  <div class="tabs" id="main-tabs">
+    <div class="tab on" data-m="roster">👥 Анкеты</div>
+    <div class="tab" data-m="rules">📜 Правила</div>
+    <div class="tab" data-m="city">🗺 Город</div>
+  </div>
+  <div class="tabs" id="char-tabs" style="display:none">
+    <div class="tab" data-c="back">← Анкеты</div>
+    <div class="tab on" data-c="sheet">📄 Лист</div>
+    <div class="tab" data-c="health">❤️</div>
+    <div class="tab" data-c="inv">🎒</div>
+    <div class="tab" data-c="shop">🏪</div>
+  </div>
+
+  <!-- ПРАВИЛА -->
+  <div id="view-rules" style="display:none">
+    <div class="card">
+      <div class="section">🎲 Броски</div>
+      <div class="item"><span>Атака</span><span class="n">d10 + РЕФ + оружие + навык vs DV</span></div>
+      <div class="item"><span>Уклонение</span><span class="n">d10 + РЕФ + уклонение, перебить атаку</span></div>
+      <div class="item"><span>DV по дистанции</span><span class="n">вплотную 10 · средняя 15 · далеко 20 · край 25</span></div>
+      <div class="item"><span>Крит</span><span class="n">натуральная 10 — урон +1d6</span></div>
+    </div>
+    <div class="card">
+      <div class="section">🩸 Урон и травмы</div>
+      <div class="item"><span>Порядок</span><span class="n">урон гасит SP (броню), остаток — HP</span></div>
+      <div class="item"><span>HP ниже 50%</span><span class="n">травма части тела, −1 к броскам</span></div>
+      <div class="item"><span>HP ниже 25%</span><span class="n">травма усиливается до −2</span></div>
+      <div class="item"><span>HP 0</span><span class="n">без сознания, умираешь (счёт вниз)</span></div>
+    </div>
+    <div class="card">
+      <div class="section">🎯 Патроны и оружие</div>
+      <div class="item"><span>Выстрел</span><span class="n">1 патрон из обоймы; «дважды» = 2</span></div>
+      <div class="item"><span>Пусто</span><span class="n">«ЩЁЛК!» — /reload или «перебор»</span></div>
+      <div class="item"><span>Взять в руки</span><span class="n">обойма заряжается полностью</span></div>
+    </div>
+    <div class="card">
+      <div class="section">🔐 КОД ОРУЖИЯ</div>
+      <div class="item"><span>Формула</span><span class="n">Тип • Скрытное ношение • Точность • Атаки/Обойма • Урон • Лицензия</span></div>
+      <div class="item"><span>Пример</span><span class="n">Тяжёлый • С • 0 • 2/8 • 3d6 • Л</span></div>
+      <div class="item"><span>Читается</span><span class="n">С — прячется под одежду; Л — лицензировано; — — чёрный ствол</span></div>
+    </div>
+    <div class="card">
+      <div class="section">💰 Экономика</div>
+      <div class="item"><span>Деньги (eb)</span><span class="n">выдаёт ГМ: /give; тратятся в /shop</span></div>
+      <div class="item"><span>Навыки</span><span class="n">30 очков, максимум 8 (очки /skill)</span></div>
+      <div class="item"><span>Статы</span><span class="n">49 очков на 9 статов, от 2 до 8</span></div>
+    </div>
+    <div class="card">
+      <div class="section">⌨ Метки в чате</div>
+      <div class="item"><span>@арбитр npc Гопник</span><span class="n">вызвать NPC в бой</span></div>
+      <div class="item"><span>@арбитр pvp Имя</span><span class="n">дуэль с игроком</span></div>
+      <div class="item"><span>@арбитр стреляю в Имя</span><span class="n">действие в бою</span></div>
+      <div class="item"><span>@арбитр карта / стоп</span><span class="n">карта боя / конец боя</span></div>
+    </div>
+  </div>
+
+  <!-- КАРТА ГОРОДА -->
+  <div id="view-city" style="display:none">
+    <div class="card">
+      <div class="section">🗺 Найт-Сити — районы (тапай)</div>
+      <svg id="citymap" viewBox="0 0 320 300" style="width:100%;display:block">
+        <rect x="0" y="0" width="320" height="300" fill="#0a0f1e"/>
+        <polygon data-d="Уотсон — северные доки и трущобы: Kabuki, North Oak, Arasaka Waterfront. Контрабанда, банды Tyger Claws." fill="#1a2547" stroke="#2a3a63" points="10,10 310,10 310,80 170,80 150,40 10,40"/>
+        <text x="150" y="45" fill="#8b93a7" font-size="13" text-anchor="middle">Уотсон</text>
+        <polygon data-d="Вестбрук — фешенебельный запад: Japantown, North Oak. Ночные клубы, якудза, отели любви." fill="#16233f" stroke="#2a3a63" points="10,40 150,80 150,140 10,140"/>
+        <text x="80" y="95" fill="#8b93a7" font-size="13" text-anchor="middle">Вестбрук</text>
+        <polygon data-d="Сити-Центр — сердце города: Corpo Plaza, Downtown. Afterlife, Концерн-башни, богатые и мёртвые." fill="#222e52" stroke="#2a3a63" points="150,80 310,80 310,170 150,170"/>
+        <text x="228" y="125" fill="#c9d1e3" font-size="14" text-anchor="middle">Сити-Центр</text>
+        <polygon data-d="Хейвуд — юг: Vista del Rey, Vista. Банды 6th Street, рабочие кварталы, семьи." fill="#16233f" stroke="#2a3a63" points="10,140 150,140 150,230 10,230"/>
+        <text x="80" y="185" fill="#8b93a7" font-size="13" text-anchor="middle">Хейвуд</text>
+        <polygon data-d="Санто-Доминго — юго-восток: промышленные пустоши, энергостанции, сквоты." fill="#131d36" stroke="#2a3a63" points="150,170 310,170 310,250 150,250"/>
+        <text x="228" y="215" fill="#8b93a7" font-size="13" text-anchor="middle">Санто-Доминго</text>
+        <polygon data-d="Пацифика — юго-западная руина: несостоявшийся курорт, Voodoo Boys, Totentanz. Тут законов нет." fill="#0d1321" stroke="#2a3a63" points="10,230 150,230 150,290 10,290"/>
+        <text x="80" y="262" fill="#ff2e88" font-size="13" text-anchor="middle">Пацифика</text>
+        <polygon data-d="Пустоши (Badlands) — вокруг города: пустыня, кочевники, контрабандные тропы." fill="#101828" stroke="#2a3a63" points="150,230 310,250 310,290 150,290"/>
+        <text x="228" y="272" fill="#8b93a7" font-size="12" text-anchor="middle">Пустоши</text>
+        <circle cx="228" cy="100" r="4" fill="#ff2e88"/>
+        <text x="240" y="104" fill="#ff2e88" font-size="9">Afterlife</text>
+        <circle cx="60" cy="260" r="4" fill="#ff2e88"/>
+        <text x="12" y="252" fill="#ff2e88" font-size="9">Totentanz</text>
+        <circle cx="255" cy="140" r="4" fill="#59c2ff"/>
+        <text x="266" y="144" fill="#59c2ff" font-size="9">Konpeki</text>
+      </svg>
+      <div id="city-info" class="sd" style="padding:8px 4px">Тапни по району — расскажу, чем он живёт.</div>
+    </div>
   </div>
 
   <!-- ПЕРСОНАЖ -->
@@ -262,16 +341,90 @@ function byId(id) { return document.getElementById(id); }
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
-function show(view) {
+function showChar(view) {
   var views = ["sheet", "health", "inv", "shop"];
   for (var i = 0; i < views.length; i++) {
     byId("view-" + views[i]).style.display = (views[i] === view) ? "" : "none";
   }
-  var tabs = document.querySelectorAll(".tab[data-t]");
+  var tabs = document.querySelectorAll("#char-tabs .tab");
   for (var j = 0; j < tabs.length; j++) {
-    tabs[j].className = "tab" + (tabs[j].getAttribute("data-t") === view ? " on" : "");
+    tabs[j].className = "tab" + (tabs[j].getAttribute("data-c") === view ? " on" : "");
+  }
+  if (view !== "shop") loadShopIfEmpty();
+}
+
+var shopLoaded = false;
+function loadShopIfEmpty() {
+  if (!shopLoaded) { loadShop(); shopLoaded = true; }
+}
+
+function showMain(view) {
+  var views = ["roster", "rules", "city"];
+  for (var i = 0; i < views.length; i++) {
+    byId("view-" + views[i]).style.display = (views[i] === view) ? "" : "none";
+  }
+  var tabs = document.querySelectorAll("#main-tabs .tab");
+  for (var j = 0; j < tabs.length; j++) {
+    tabs[j].className = "tab" + (tabs[j].getAttribute("data-m") === view ? " on" : "");
+  }
+  byId("main-tabs").style.display = "";
+  byId("char-tabs").style.display = "none";
+  if (view === "roster") {
+    targetName = null;
+    loadRoster();
   }
 }
+
+function openChar(name) {
+  targetName = (name === "__me__") ? null : name;
+  byId("main-tabs").style.display = "none";
+  byId("char-tabs").style.display = "";
+  showChar("sheet");
+  api("/api/state?initData=" + encodeURIComponent(ID) +
+      (targetName ? "&target=" + encodeURIComponent(targetName) : ""), null, function(st) {
+    if (st && st.ok) {
+      renderSheet(st);
+      toast("📄 " + (targetName || "моя анкета") + (st.readonly ? " (просмотр)" : ""));
+    } else {
+      toast("⚠️ " + ((st && st.error) || "не вышло"));
+      showMain("roster");
+    }
+  });
+}
+
+function closeChar() {
+  targetName = null;
+  showMain("roster");
+}
+
+var cityPolys = document.querySelectorAll("#citymap [data-d]");
+for (var cp = 0; cp < cityPolys.length; cp++) {
+  (function(poly) {
+    poly.onclick = function() {
+      byId("city-info").textContent = poly.getAttribute("data-d");
+    };
+  })(cityPolys[cp]);
+}
+
+var mainTabs2 = document.querySelectorAll("#main-tabs .tab");
+for (var m2 = 0; m2 < mainTabs2.length; m2++) {
+  (function(tab) {
+    tab.onclick = function() { showMain(tab.getAttribute("data-m")); };
+  })(mainTabs2[m2]);
+}
+
+var charTabs2 = document.querySelectorAll("#char-tabs .tab");
+for (var c2 = 0; c2 < charTabs2.length; c2++) {
+  (function(tab) {
+    tab.onclick = function() {
+      var v = tab.getAttribute("data-c");
+      if (v === "back") { closeChar(); return; }
+      showChar(v);
+    };
+  })(charTabs2[c2]);
+}
+
+showMain("roster");
 
 var toastTimer = null;
 function toast(msg) {
@@ -713,38 +866,24 @@ var isAdminFlag = false;
 function renderRoster(people, admin) {
   isAdminFlag = !!admin;
   byId("r-title").textContent = "Анкеты чата" + (admin ? " · 🛡 админ: тап = правка" : " · тап = просмотр");
-  var html = "";
+  var html = '<button class="buy" data-n="__me__" style="border-color:var(--accent)">👤 Моя анкета</button>';
   for (var i = 0; i < people.length; i++) {
     var p = people[i];
+    if (p.you) continue;
     html += '<button class="buy" data-n="' + esc(p.name) + '">' +
-            (p.you ? '👤 ' : (p.npc ? '👾 ' : '🎭 ')) + esc(p.name) +
+            (p.npc ? '👾 ' : '🎭 ') + esc(p.name) +
             ' <span class="p">· ❤ ' + p.hp + '/' + p.max_hp + ' · 🛡 ' + p.sp +
             ' · 💰 ' + p.money + '</span></button>';
   }
-  if (!people.length) html = '<div class="empty">— пока никого —</div>';
   byId("r-list").innerHTML = html;
   var btns = document.querySelectorAll("#r-list .buy");
   for (var j = 0; j < btns.length; j++) {
     (function(btn) {
       btn.onclick = function() {
-        targetName = btn.getAttribute("data-n");
-        loadTarget(targetName);
+        openChar(btn.getAttribute("data-n"));
       };
     })(btns[j]);
   }
-}
-
-function loadTarget(name) {
-  api("/api/state?initData=" + encodeURIComponent(ID) + "&target=" + encodeURIComponent(name),
-      null, function(st) {
-    if (st && st.ok) {
-      renderSheet(st);
-      show("sheet");
-      toast("📄 " + name + (st.readonly ? " (просмотр)" : " (🛡 правка)"));
-    } else {
-      toast("⚠️ " + ((st && st.error) || "не вышло"));
-    }
-  });
 }
 
 function refresh() {
@@ -815,22 +954,7 @@ function buy(key) {
 }
 
 /* вкладки */
-var mainTabs = document.querySelectorAll(".tab[data-t]");
-for (var mt = 0; mt < mainTabs.length; mt++) {
-  (function(tab) {
-    tab.onclick = function() {
-      show(tab.getAttribute("data-t"));
-      if (tab.getAttribute("data-t") === "roster") loadRoster();
-      if (tab.getAttribute("data-t") === "sheet" && targetName) {
-        targetName = null;  // вернулись к своему персу
-        refresh();
-      }
-    };
-  })(mainTabs[mt]);
-}
-
 refresh();
-loadShop();
 </script>
 </body>
 </html>
