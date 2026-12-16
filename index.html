@@ -153,11 +153,7 @@
       </div>
       <label>Возраст</label>
       <input type="number" id="cr-age" min="16" max="80" value="22">
-      <div class="cr-modes">
-        <button class="sbtn cr-mode on" data-m="tpl">📚 Шаблон</button>
-        <button class="sbtn cr-mode" data-m="quest">🎲 Тест</button>
-        <button class="sbtn cr-mode" data-m="manual">✍ Вручную</button>
-      </div>
+      <div class="section" style="margin-top:16px">Как создаём?</div>
       <div id="cr-body"></div>
       <button class="buy" id="cr-apply" style="border-color:var(--ok);color:var(--ok)">Готово</button>
     </div>
@@ -554,7 +550,7 @@ var LIFEPATH = [
     {t: "M1911", weapons: ["m1911"], bio: "первым стволом был дедовский M1911"},
     {t: "Бита", weapons: ["бита"], stats: {кул: 1}, bio: "первым оружием была бита и тяжёлые кулаки"}]}
 ];
-var crMode = "tpl";
+var crMode = null;
 var crTpl = "";
 var crStep = 0;
 var crSkills = {};
@@ -567,6 +563,7 @@ var crLocked = false;
 
 function openCreator() {
   showMain("creator");
+  crMode = null;
   renderCreator();
 }
 function crSetMode(m) {
@@ -579,10 +576,26 @@ function crSetMode(m) {
   crMoney = 0;
   crRerollLeft = 1;
   crLocked = false;
-  var btns = document.querySelectorAll(".cr-mode");
-  for (var i = 0; i < btns.length; i++)
-    btns[i].className = "sbtn cr-mode" + (btns[i].getAttribute("data-m") === m ? " on" : "");
   renderCreator();
+}
+function crBackToPick() {
+  crMode = null;
+  crStep = 0;
+  crSkills = {};
+  crStatsDelta = {};
+  crWeapons = [];
+  crBio = [];
+  crMoney = 0;
+  crRerollLeft = 1;
+  crLocked = false;
+  renderCreator();
+}
+function crHeader() {
+  var nm = (byId("cr-name").value || "без имени");
+  var ag = (byId("cr-age").value || "—");
+  return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">' +
+    '<button class="sbtn" id="cr-back" style="padding:6px 10px">←</button>' +
+    '<span class="sd" style="margin:0">' + esc(nm) + ' · ' + esc(ag) + '</span></div>';
 }
 function crRoll() {
   return 1 + Math.floor(Math.random() * 10);
@@ -606,8 +619,22 @@ function crBonusText(o) {
 }
 function renderCreator() {
   var body = byId("cr-body");
+  if (!crMode) {
+    body.innerHTML = '<button class="buy cr-pick" data-m="tpl" style="text-align:left">📚 Шаблон — взять архетип и подправить</button>' +
+      '<button class="buy cr-pick" data-m="quest" style="text-align:left">🎲 Тест — события по годам жизни, броски d10</button>' +
+      '<button class="buy cr-pick" data-m="manual" style="text-align:left">✍ Вручную — заполнить самому</button>' +
+      '<div class="sd">Возраст влияет на стартовые данные: юнцы быстры, ветераны умны и богаты.</div>';
+    var pk = document.querySelectorAll(".cr-pick");
+    for (var p = 0; p < pk.length; p++) {
+      (function(b) {
+        b.onclick = function() { crSetMode(b.getAttribute("data-m")); };
+      })(pk[p]);
+    }
+    return;
+  }
+  var head = crHeader();
   if (crMode === "manual") {
-    body.innerHTML = '<label>Био</label><textarea id="cr-bio" rows="3"></textarea>' +
+    body.innerHTML = head + '<label>Био</label><textarea id="cr-bio" rows="3"></textarea>' +
       '<label>Внешность</label><textarea id="cr-looks" rows="2"></textarea>' +
       '<label>Цели</label><textarea id="cr-goals" rows="2"></textarea>' +
       '<label>Связи</label><textarea id="cr-ties" rows="2"></textarea>' +
@@ -625,7 +652,8 @@ function renderCreator() {
              '<span class="d">Снаряжение: ' + esc(t.weapons.map(function(x){return x;}).join(", ")) +
              ' · ' + t.money + ' £</span></button>';
       }
-      body.innerHTML = h;
+      body.innerHTML = head + '<div class="sd">Возраст влияет на стартовые данные: юнцы быстрые, ветераны опытные и богатые.</div>' + h;
+      bindCrBack();
       var btns = document.querySelectorAll(".cr-tpl");
       for (var i = 0; i < btns.length; i++) {
         (function(b) {
@@ -642,7 +670,7 @@ function renderCreator() {
   }
   /* quest */
   if (crStep >= LIFEPATH.length) {
-    body.innerHTML = '<div class="section">История готова</div>' +
+    body.innerHTML = head + '<div class="section">История готова</div>' +
       '<div class="sd">' + esc(crBio.join(" ")) + '</div>' +
       '<div class="sd">Навыки: ' + esc(Object.keys(crSkills).map(function(k){return k + " +" + crSkills[k];}).join(", ") || "—") + '</div>' +
       (Object.keys(crStatsDelta).length ? '<div class="sd">Статы: ' + esc(Object.keys(crStatsDelta).map(function(k){return k + " " + (crStatsDelta[k] > 0 ? "+" : "") + crStatsDelta[k];}).join(", ")) + '</div>' : "") +
@@ -651,7 +679,7 @@ function renderCreator() {
     return;
   }
   var st = LIFEPATH[crStep];
-  var h = '<div class="section">' + (crStep + 1) + '/' + LIFEPATH.length +
+  var h = head + '<div class="section">' + (crStep + 1) + '/' + LIFEPATH.length +
           (st.age ? ' · ' + st.age + ' лет' : '') + '</div><div class="sd"><b>' + esc(st.q) + '</b></div>';
   if (st.roll) {
     h += '<button class="buy cr-roll"' + (crLocked ? ' disabled style="opacity:.4"' : '') + '>🎲 Бросить d10</button>' +
@@ -726,6 +754,11 @@ function renderCreator() {
       renderCreator();
     };
   }
+  bindCrBack();
+}
+function bindCrBack() {
+  var cb = document.getElementById("cr-back");
+  if (cb) cb.onclick = crBackToPick;
 }
 byId("cr-genname").onclick = function() {
   byId("cr-name").value = CR_NAMES[Math.floor(Math.random() * CR_NAMES.length)] + " " +
@@ -761,12 +794,7 @@ byId("cr-apply").onclick = function() {
         }
       });
 };
-var crModeBtns = document.querySelectorAll(".cr-mode");
-for (var cm = 0; cm < crModeBtns.length; cm++) {
-  (function(b) {
-    b.onclick = function() { crSetMode(b.getAttribute("data-m")); };
-  })(crModeBtns[cm]);
-}
+var crModeBtns = [];
 
 var toastTimer = null;
 function toast(msg) {
