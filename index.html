@@ -91,6 +91,18 @@
   .sbtn.off { opacity: .3; pointer-events: none; }
   .stepper { flex-wrap: wrap; }
   .sd { flex-basis: 100%; font-size: 12px; color: var(--muted-foreground, #8b93a7); padding: 3px 0 1px; }
+  .navitem {
+    display: flex; align-items: center; gap: 12px;
+    background: #101828; border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 14px; margin-bottom: 10px; cursor: pointer;
+  }
+  .navitem.on { border-color: var(--accent); }
+  .navitem .ni { font-size: 22px; }
+  .navitem .nt { font-size: 17px; font-weight: 600; color: var(--fg); flex: 1; }
+  .navitem .nd { font-size: 11.5px; color: var(--muted-foreground, #8b93a7); }
+  .navitem .arrow { color: var(--muted-foreground, #8b93a7); font-size: 18px; }
+  .navitem:active { background: rgba(255,46,136,.08); }
+  .me-row { border-color: var(--ok); }
   .wear {
     background: #0a0f1e; border: 1px solid var(--line); color: var(--fg);
     width: 100%; text-align: left; border-radius: 9px; padding: 9px 12px;
@@ -106,10 +118,10 @@
        background:#151d33;border:1px solid var(--line);border-radius:9px;padding:8px 12px;
        font-size:13px;color:var(--fg);"></div>
 
-  <div class="tabs" id="main-tabs">
-    <div class="tab on" data-m="roster">👥 Анкеты</div>
-    <div class="tab" data-m="rules">📜 Правила</div>
-    <div class="tab" data-m="city">🗺 Город</div>
+  <div id="main-tabs">
+    <div class="navitem on" data-m="roster"><span class="ni">👥</span><span class="nt">Анкеты</span><span class="nd">Все персонажи ролевой</span><span class="arrow">›</span></div>
+    <div class="navitem" data-m="rules"><span class="ni">📜</span><span class="nt">Правила</span><span class="nd">Полные правила Cyberpunk RED</span><span class="arrow">›</span></div>
+    <div class="navitem" data-m="city"><span class="ni">🗺</span><span class="nt">Город</span><span class="nd">Карта районов Лондона</span><span class="arrow">›</span></div>
   </div>
   <div class="tabs" id="char-tabs" style="display:none">
     <div class="tab" data-c="back">← Анкеты</div>
@@ -421,9 +433,9 @@ function showMain(view) {
   for (var i = 0; i < views.length; i++) {
     byId("view-" + views[i]).style.display = (views[i] === view) ? "" : "none";
   }
-  var tabs = document.querySelectorAll("#main-tabs .tab");
+  var tabs = document.querySelectorAll("#main-tabs .navitem");
   for (var j = 0; j < tabs.length; j++) {
-    tabs[j].className = "tab" + (tabs[j].getAttribute("data-m") === view ? " on" : "");
+    tabs[j].className = "navitem" + (tabs[j].getAttribute("data-m") === view ? " on" : "");
   }
   byId("main-tabs").style.display = "";
   byId("char-tabs").style.display = "none";
@@ -464,7 +476,7 @@ for (var cp = 0; cp < cityPolys.length; cp++) {
   })(cityPolys[cp]);
 }
 
-var mainTabs2 = document.querySelectorAll("#main-tabs .tab");
+var mainTabs2 = document.querySelectorAll("#main-tabs .navitem");
 for (var m2 = 0; m2 < mainTabs2.length; m2++) {
   (function(tab) {
     tab.onclick = function() { showMain(tab.getAttribute("data-m")); };
@@ -924,13 +936,14 @@ var isAdminFlag = false;
 function renderRoster(people, admin) {
   isAdminFlag = !!admin;
   byId("r-title").textContent = "Анкеты" + (admin ? " · 🛡 админ: тап = правка" : " · тап = просмотр");
-  var html = '<button class="buy" data-n="__me__" style="border-color:var(--accent)">➕ Создать / открыть свою анкету</button>';
+  var html = '<button class="buy" data-n="__me__" style="border-color:var(--ok);color:var(--ok)">➕ Создать свою анкету</button>';
   for (var i = 0; i < people.length; i++) {
     var p = people[i];
-    if (p.you) continue;
-    html += '<button class="buy" data-n="' + esc(p.name) + '">' +
-            (p.npc ? '👾 ' : '🎭 ') + esc(p.name) +
-            (p.owner ? ' <span style="color:var(--accent)">@' + esc(p.owner) + '</span>' : '') +
+    html += '<button class="buy' + (p.you ? ' me-row' : '') + '" data-n="' +
+            (p.you ? '__me__' : esc(p.name)) + '">' +
+            (p.you ? '👤 ' : (p.npc ? '👾 ' : '🎭 ')) + esc(p.name) +
+            (p.you ? ' <span style="color:var(--ok)">(ты)</span>' :
+             (p.owner ? ' <span style="color:var(--accent)">@' + esc(p.owner) + '</span>' : '')) +
             ' <span class="p">· ❤ ' + p.hp + '/' + p.max_hp + ' · 🛡 ' + p.sp +
             ' · 💰 ' + p.money + '£</span></button>';
   }
