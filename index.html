@@ -117,7 +117,7 @@
   <!-- ПЕРСОНАЖ -->
   <div id="view-sheet">
     <div class="card">
-      <div class="section">🪪 Паспорт — правится здесь, сохраняется само</div>
+      <div class="section">🪪 Паспорт</div>
       <label>Имя</label>
       <input type="text" id="p-name" maxlength="30">
       <div class="row" style="margin-top:10px">
@@ -127,7 +127,13 @@
         </div>
       </div>
       <label style="margin-top:10px">Био</label>
-      <textarea id="p-bio" rows="3" maxlength="300" placeholder="Беглянка из корпорации…"></textarea>
+      <textarea id="p-bio" rows="6" maxlength="300" placeholder="Беглянка из корпорации…"></textarea>
+      <label style="margin-top:10px">Внешность</label>
+      <textarea id="p-looks" rows="3" maxlength="300" placeholder="Как выглядит, чем запоминается…"></textarea>
+      <label style="margin-top:10px">Цели</label>
+      <textarea id="p-goals" rows="3" maxlength="300" placeholder="Чего хочет добиться в Найт-Сити…"></textarea>
+      <label style="margin-top:10px">Связи</label>
+      <textarea id="p-ties" rows="3" maxlength="300" placeholder="Друзья, враги, долги, любовь…"></textarea>
     </div>
     <div class="card" id="vitals">
       <div class="row">
@@ -138,7 +144,7 @@
       <div class="bar"><i id="v-bar" style="width:0%"></i></div>
     </div>
     <div class="card">
-      <div class="section">Ста́ты (<span id="v-statpts">0</span>/<span id="v-statbudget">49</span>) — редактируй кнопками</div>
+      <div class="section">Ста́ты (<span id="v-statpts">0</span>/<span id="v-statbudget">49</span>)</div>
       <div id="v-stats"></div>
     </div>
     <div class="card">
@@ -303,7 +309,10 @@ function saveProfile() {
   var fields = {
     name: byId("p-name").value,
     age: byId("p-age").value,
-    bio: byId("p-bio").value
+    bio: byId("p-bio").value,
+    looks: byId("p-looks").value,
+    goals: byId("p-goals").value,
+    ties: byId("p-ties").value
   };
   api("/api/edit", {
     method: "POST",
@@ -324,6 +333,9 @@ function fillProfile(st) {
     byId("p-name").value = st.name;
     byId("p-age").value = st.age;
     byId("p-bio").value = st.bio;
+    byId("p-looks").value = st.looks || "";
+    byId("p-goals").value = st.goals || "";
+    byId("p-ties").value = st.ties || "";
     byId("p-name").onchange = saveProfile;
     byId("p-age").onchange = saveProfile;
     byId("p-bio").onchange = saveProfile;
@@ -473,7 +485,8 @@ function renderInv(st) {
     var wp = st.weapons[w];
     if (st.equipped_weapon === wp.key) continue;
     any = true;
-    html += '<div class="stepper" data-d="' + esc(wp.desc || "") + '"><span>🔫 ' + esc(wp.name) + '</span>' +
+    var wcode = wp.wcode ? 'КОД: ' + wp.wcode + ' — ' : '';
+    html += '<div class="stepper" data-d="' + esc(wcode + (wp.desc || "")) + '"><span>🔫 ' + esc(wp.name) + '</span>' +
             '<span class="btns"><button class="sbtn" data-op="weapon" data-k="' + wp.key + '">в руки</button></span></div>';
   }
   for (var c = 0; c < st.closet.length; c++) {
@@ -763,6 +776,7 @@ function renderShop() {
     html += '<button class="buy" data-key="' + list[i].key + '">' + esc(list[i].name) +
             (list[i].code ? ' <span style="color:var(--accent)">' + esc(list[i].code) + '</span>' : '') +
             ' <span class="p">· ' + list[i].price + ' eb</span>' +
+            (list[i].wcode ? '<span class="d" style="color:var(--ok)">КОД: ' + esc(list[i].wcode) + '</span>' : '') +
             '<span class="d">' + esc(list[i].desc) + '</span></button>';
   }
   if (!list.length) html = '<div class="empty">— пусто —</div>';
